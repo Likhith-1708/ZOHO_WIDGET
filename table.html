@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAVITAS GHG Emissions Inventory Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://js.zohostatic.com/creator/widgets/version/2.0/widgetsdk-min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dbeafe 50%, #f9fafb 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Controls */
+        .controls {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .controls select, .controls input {
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.375rem;
+            width: 100%;
+        }
+
+        .controls button {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .controls button:hover {
+            opacity: 0.9;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Header Styles */
+        .header {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #059669 0%, #3b82f6 50%, #0f766e 100%);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4rem;
+            height: 4rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            backdrop-filter: blur(4px);
+            margin-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -0.025em;
+        }
+
+        .header .subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #bbf7d0;
+        }
+
+        .header .description {
+            font-size: 1.25rem;
+            color: #bfdbfe;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 0;
+            backdrop-filter: blur(4px);
+            background: rgba(255, 255, 255, 0.8);
+            overflow: hidden;
+        }
+
+        .metric-card.total {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .metric-card.scope1 {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .metric-card.scope2 {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .metric-card.change {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+        }
+
+        .metric-card-content {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .metric-info h3 {
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .metric-info .value {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-info .unit {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .metric-icon {
+            width: 2rem;
+            height: 2rem;
+            opacity: 0.7;
+        }
+
+        /* Card Styles */
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 0.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 0;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #0f766e 100%);
+            color: white;
+            padding: 2rem;
+            border-top-left-radius: 0.75rem;
+            border-top-right-radius: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-content {
+            padding: 2rem;
+        }
+
+        /* Executive Summary */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .summary-box {
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid;
+        }
+
+        .summary-box.highlights {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #3b82f6;
+        }
+
+        .summary-box.performance {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border-color: #059669;
+        }
+
+        .summary-box h4 {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.125rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .summary-box.highlights h4 {
+            color: #1e40af;
+        }
+
+        .summary-box.performance h4 {
+            color: #047857;
+        }
+
+        .summary-list {
+            list-style: none;
+            space-y: 0.75rem;
+        }
+
+        .summary-list li {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            color: #374151;
+        }
+
+        .summary-list li strong {
+            font-weight: 600;
+        }
+
+        .summary-box.highlights .summary-list li strong {
+            color: #1d4ed8;
+        }
+
+        .summary-box.performance .summary-list li strong {
+            color: #059669;
+        }
+        /* Table Styles */
+        .table-container {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th, td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .trend-up {
+            color: #16a34a;
+            font-weight: 600;
+        }
+        .trend-down {
+            color: #dc2626;
+            font-weight: 600;
+        }
+        .trend-neutral {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Chart Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            padding: 2rem 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #1e293b;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.95rem;
+            margin: 3rem 0 1rem 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .metrics-grid, .summary-grid, .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .card-content, .card-header {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Controls Section -->
+        <div class="controls">
+            <div>
+                <label>Organization Name
+                    <input type="text" id="orgName" placeholder="Enter organization">
+                </label>
+            </div>
+            <div>
+                <label>Report Name
+                    <input type="text" id="reportName" placeholder="Enter report name">
+                </label>
+            </div>
+            <div>
+                <label>Year Type
+                    <select id="yearType">
+                        <option value="calendar">Calendar Year</option>
+                        <option value="financial">Financial Year</option>
+                    </select>
+                </label>
+            </div>
+            <div>
+                <label>Report Type
+                    <select id="reportType">
+                        <option value="yearly">Yearly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </label>
+            </div>
+            <div>
+                <label>Year
+                    <select id="yearSelect"></select>
+                </label>
+            </div>
+            <button onclick="generateReport()">Generate Report</button>
+        </div>
+
+        <!-- Summary Table -->
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Report Name</th>
+                    <th>Type</th>
+                    <th>Timeline</th>
+                    <th>Date Generated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="reportsTableBody"></tbody>
+        </table>
+
+        <!-- Report Content (Initially Hidden) -->
+        <div id="reportContent" class="hidden">
+            <div class="header">
+                <div class="header-content">
+                    <h1 id="dynamicReportTitle"></h1>
+                    <div class="report-period" id="reportPeriod"></div>
+                    <div class="description">Scope 1 &amp; Scope 2 Emissions Analysis</div>
+                </div>
+            </div>
+
+            <!-- Metrics Section -->
+            <div class="metrics-grid">
+                <div class="metric-card total">
+                    <div class="metric-card-content">
+                        <div class="metric-info">
+                            <h3>Total Emissions</h3>
+                            <div class="value" id="totalEmissions">0</div>
+                            <div class="unit">tCO₂e</div>
+                        </div>
+                        <div class="metric-icon">
+                            <svg width="32" height="32" fill="none" viewBox="0 0 24 24"><path stroke="#fff" stroke-width="2" d="M12 3v18m9-9H3"/></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card scope1">
+                    <div class="metric-card-content">
+                        <div class="metric-info">
+                            <h3>Scope 1 Emissions</h3>
+                            <div class="value" id="scope1Emissions">0</div>
+                            <div class="unit">tCO₂e</div>
+                        </div>
+                        <div class="metric-icon">
+                            <svg width="32" height="32" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" d="M8 12h8"/></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card scope2">
+                    <div class="metric-card-content">
+                        <div class="metric-info">
+                            <h3>Scope 2 Emissions</h3>
+                            <div class="value" id="scope2Emissions">0</div>
+                            <div class="unit">tCO₂e</div>
+                        </div>
+                        <div class="metric-icon">
+                            <svg width="32" height="32" fill="none" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" d="M8 16h8"/></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card change">
+                    <div class="metric-card-content">
+                        <div class="metric-info">
+                            <h3>Change vs Previous</h3>
+                            <div class="value" id="changeEmissions">0%</div>
+                            <div class="unit" id="changeTrend">—</div>
+                        </div>
+                        <div class="metric-icon">
+                            <svg width="32" height="32" fill="none" viewBox="0 0 24 24"><path stroke="#fff" stroke-width="2" d="M12 19V5m0 0l-7 7m7-7l7 7"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Executive Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        Executive Summary
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="summary-grid">
+                        <div class="summary-box highlights">
+                            <h4>
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path stroke="#3b82f6" stroke-width="2" d="M12 3v18m9-9H3"/></svg>
+                                Key Highlights
+                            </h4>
+                            <ul class="summary-list" id="highlightsList">
+                                <li><strong>Total Emissions:</strong> <span id="highlightTotal">0 tCO₂e</span></li>
+                                <li><strong>Scope 1:</strong> <span id="highlightScope1">0 tCO₂e</span></li>
+                                <li><strong>Scope 2:</strong> <span id="highlightScope2">0 tCO₂e</span></li>
+                                <li><strong>Change vs Previous:</strong> <span id="highlightChange">0%</span></li>
+                            </ul>
+                        </div>
+                        <div class="summary-box performance">
+                            <h4>
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path stroke="#059669" stroke-width="2" d="M12 19V5m0 0l-7 7m7-7l7 7"/></svg>
+                                Performance
+                            </h4>
+                            <ul class="summary-list" id="performanceList">
+                                <li><strong>Emission Intensity:</strong> <span id="perfIntensity">0 tCO₂e/unit</span></li>
+                                <li><strong>Energy Consumption:</strong> <span id="perfEnergy">0 MWh</span></li>
+                                <li><strong>Renewable Share:</strong> <span id="perfRenew">0%</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emissions Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Scope</th>
+                            <th>Emissions (tCO₂e)</th>
+                            <th>Change vs Previous</th>
+                        </tr>
+                    </thead>
+                    <tbody id="emissionsTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-title">Emissions by Source</div>
+                    <canvas id="emissionsBySourceChart" height="180"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Monthly Emissions Trend</div>
+                    <canvas id="monthlyEmissionsChart" height="180"></canvas>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                &copy; <span id="footerYear"></span> NAVITAS. All rights reserved.
+            </div>
+        </div>
+        <!-- End of reportContent -->
+    </div>
+    <!-- End of .container -->
+    <script>
+        // Initialize Year Selector
+        document.addEventListener('DOMContentLoaded', () => {
+            const yearSelect = document.getElementById('yearSelect');
+            const currentYear = new Date().getFullYear();
+            for(let y = currentYear - 5; y <= currentYear + 2; y++) {
+                const option = document.createElement('option');
+                option.value = y;
+                option.text = y;
+                if(y === currentYear) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+            document.getElementById('footerYear').textContent = currentYear;
+        });
+
+        // Report Metadata Storage
+        let reports = [];
+        let reportCounter = 0;
+
+        // Demo data for emissions by source and monthly trend
+        const demoSources = [
+            { source: "Diesel", scope: "Scope 1", emissions: 120, change: 5 },
+            { source: "Petrol", scope: "Scope 1", emissions: 80, change: -2 },
+            { source: "Natural Gas", scope: "Scope 1", emissions: 60, change: 0 },
+            { source: "Purchased Electricity", scope: "Scope 2", emissions: 200, change: 10 },
+            { source: "Renewable Electricity", scope: "Scope 2", emissions: 30, change: 30 }
+        ];
+        const demoMonthly = [
+            { month: "Jan", emissions: 40 }, { month: "Feb", emissions: 35 },
+            { month: "Mar", emissions: 42 }, { month: "Apr", emissions: 38 },
+            { month: "May", emissions: 45 }, { month: "Jun", emissions: 50 },
+            { month: "Jul", emissions: 48 }, { month: "Aug", emissions: 46 },
+            { month: "Sep", emissions: 44 }, { month: "Oct", emissions: 47 },
+            { month: "Nov", emissions: 43 }, { month: "Dec", emissions: 41 }
+        ];
+
+        // Generate Report Handler
+        function generateReport() {
+            const orgName = document.getElementById('orgName').value.trim() || 'Organization';
+            const reportName = document.getElementById('reportName').value.trim() || 'GHG Report';
+            const yearType = document.getElementById('yearType').value;
+            const reportType = document.getElementById('reportType').value;
+            const year = document.getElementById('yearSelect').value;
+            const period = (yearType === 'financial' ? 'Financial' : 'Calendar') + " Year " + year;
+            const dateGenerated = new Date().toLocaleString();
+
+            // Save report meta
+            const newReport = {
+                id: ++reportCounter,
+                orgName,
+                reportName,
+                yearType,
+                reportType,
+                year,
+                period,
+                dateGenerated,
+                sources: JSON.parse(JSON.stringify(demoSources)), // deep copy for demo
+                monthly: JSON.parse(JSON.stringify(demoMonthly))
+            };
+            reports.push(newReport);
+            updateSummaryTable();
+        }
+
+        // Update Summary Table
+        function updateSummaryTable() {
+            const tbody = document.getElementById('reportsTableBody');
+            tbody.innerHTML = reports.map(report => `
+                <tr>
+                    <td>${report.reportName}</td>
+                    <td>${capitalize(report.reportType)}</td>
+                    <td>${report.period}</td>
+                    <td>${report.dateGenerated}</td>
+                    <td>
+                        <button class="action-btn view" onclick="viewReport(${report.id})">View</button>
+                        <button class="action-btn download" onclick="downloadReport(${report.id})">Download</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Show Report
+        function viewReport(id) {
+            const report = reports.find(r => r.id === id);
+            if(!report) return;
+            document.getElementById('dynamicReportTitle').textContent = `${report.orgName} - ${report.reportName}`;
+            document.getElementById('reportPeriod').textContent = report.period;
+            document.getElementById('reportContent').classList.remove('hidden');
+            updateMetrics(report);
+            updateHighlights(report);
+            updateEmissionsTable(report);
+            updateCharts(report);
+            window.scrollTo({
+                top: document.getElementById('reportContent').offsetTop,
+                behavior: 'smooth'
+            });
+        }
+
+        // Download Report as PDF
+        async function downloadReport(id) {
+            const report = reports.find(r => r.id === id);
+            if(!report) return;
+            document.getElementById('dynamicReportTitle').textContent = `${report.orgName} - ${report.reportName}`;
+            document.getElementById('reportPeriod').textContent = report.period;
+            document.getElementById('reportContent').classList.remove('hidden');
+            updateMetrics(report);
+            updateHighlights(report);
+            updateEmissionsTable(report);
+            updateCharts(report);
+            await new Promise(resolve => setTimeout(resolve, 300));
+            const element = document.getElementById('reportContent');
+            const opt = {
+                margin: [15, 15],
+                filename: `${report.reportName.replace(/\s+/g, '_')}_GHG_Report.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#fff' },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            await html2pdf().set(opt).from(element).save();
+        }
+
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+        // Update Metrics Section
+        function updateMetrics(report) {
+            let total = 0, scope1 = 0, scope2 = 0;
+            report.sources.forEach(s => {
+                total += s.emissions;
+                if (s.scope === "Scope 1") scope1 += s.emissions;
+                else if (s.scope === "Scope 2") scope2 += s.emissions;
+            });
+            document.getElementById('totalEmissions').textContent = total;
+            document.getElementById('scope1Emissions').textContent = scope1;
+            document.getElementById('scope2Emissions').textContent = scope2;
+
+            // Change vs Previous (for demo, random +/-)
+            let change = report.sources.reduce((acc, s) => acc + s.change, 0) / report.sources.length;
+            let trend = "—";
+            let trendClass = "trend-neutral";
+            if (change > 0.5) { trend = "▲"; trendClass = "trend-up"; }
+            else if (change < -0.5) { trend = "▼"; trendClass = "trend-down"; }
+            document.getElementById('changeEmissions').textContent = Math.abs(change).toFixed(1) + "%";
+            document.getElementById('changeTrend').textContent = trend;
+            document.getElementById('changeTrend').className = "unit " + trendClass;
+        }
+
+        // Update Highlights and Performance
+        function updateHighlights(report) {
+            let total = 0, scope1 = 0, scope2 = 0;
+            report.sources.forEach(s => {
+                total += s.emissions;
+                if (s.scope === "Scope 1") scope1 += s.emissions;
+                else if (s.scope === "Scope 2") scope2 += s.emissions;
+            });
+            document.getElementById('highlightTotal').textContent = total + " tCO₂e";
+            document.getElementById('highlightScope1').textContent = scope1 + " tCO₂e";
+            document.getElementById('highlightScope2').textContent = scope2 + " tCO₂e";
+            let change = report.sources.reduce((acc, s) => acc + s.change, 0) / report.sources.length;
+            document.getElementById('highlightChange').textContent = (change > 0 ? "+" : "") + change.toFixed(1) + "%";
+
+            // Performance (demo values)
+            document.getElementById('perfIntensity').textContent = (total / 100).toFixed(2) + " tCO₂e/unit";
+            document.getElementById('perfEnergy').textContent = (total * 2).toFixed(0) + " MWh";
+            document.getElementById('perfRenew').textContent = "15%";
+        }
+
+        // Update Emissions Table
+        function updateEmissionsTable(report) {
+            const tbody = document.getElementById('emissionsTableBody');
+            tbody.innerHTML = report.sources.map(s => `
+                <tr>
+                    <td>${s.source}</td>
+                    <td>${s.scope}</td>
+                    <td>${s.emissions}</td>
+                    <td>
+                        <span class="${s.change > 0 ? 'trend-up' : s.change < 0 ? 'trend-down' : 'trend-neutral'}">
+                            ${s.change > 0 ? "+" : ""}${s.change}%
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Update Charts
+        let emissionsBySourceChart, monthlyEmissionsChart;
+        function updateCharts(report) {
+            // Emissions by Source Pie
+            const ctx1 = document.getElementById('emissionsBySourceChart').getContext('2d');
+            if (emissionsBySourceChart) emissionsBySourceChart.destroy();
+            emissionsBySourceChart = new Chart(ctx1, {
+                type: 'pie',
+                data: {
+                    labels: report.sources.map(s => s.source),
+                    datasets: [{
+                        data: report.sources.map(s => s.emissions),
+                        backgroundColor: [
+                            '#2563eb', '#059669', '#f59e42', '#f43f5e', '#6366f1'
+                        ]
+                    }]
+                },
+                options: {
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // Monthly Emissions Line
+            const ctx2 = document.getElementById('monthlyEmissionsChart').getContext('2d');
+            if (monthlyEmissionsChart) monthlyEmissionsChart.destroy();
+            monthlyEmissionsChart = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: report.monthly.map(m => m.month),
+                    datasets: [{
+                        label: 'Emissions (tCO₂e)',
+                        data: report.monthly.map(m => m.emissions),
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37,99,235,0.15)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

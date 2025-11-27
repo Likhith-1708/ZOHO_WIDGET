@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Green Positive Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://js.zohostatic.com/creator/widgets/version/1.0/widgetsdk-min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary-green: #10b981;
+      --light-green: #d1fae5;
+      --card-bg: #fff;
+      --text-color-dark: #1f2937;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.06);
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f3f4f6;
+      color: var(--text-color-dark);
+      margin: 0;
+      padding: 2rem 1.5rem;
+    }
+    .main { max-width: 1540px; margin: auto; display: flex; flex-direction: column; gap: 2rem; }
+    .header-card {
+      background: var(--card-bg);
+      border-radius: 28px;
+      box-shadow: var(--shadow-sm);
+      padding: 2.5rem 2.5rem 3rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2.5rem;
+    }
+    .header-info-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.35rem;
+      font-size: 1.35rem;
+      flex: 2.2;
+      min-width: 320px;
+    }
+    .header-info-left .fetched { font-weight: 700; color: var(--text-color-dark); margin-left: 0.3em;}
+    .header-badge-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: var(--light-green);
+      padding: 2.3rem 2.5rem 2.3rem 2.5rem;
+      border-radius: 22px;
+      min-width: 450px;
+      min-height: 250px;
+    }
+    .gp-badge-img {
+      max-width: 95px;
+      max-height: 95px;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+      margin-bottom: 0.7em;
+    }
+    .badge-title {
+      color: var(--primary-green);
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 0.5em;
+      margin-top: 0.1em;
+      width: 100%;
+    }
+    .badge-desc {
+      font-size: 1.19rem;
+      font-weight: 500;
+      text-align: center;
+      color: #207747;
+      margin-top: 0.0em;
+      width: 100%;
+      letter-spacing: 0.01em;
+    }
+    .cards-row {
+      display: flex;
+      gap: 2.6rem;
+      justify-content: center;
+      margin-top: 0.2rem;
+    }
+    .card {
+      flex: 1;
+      background: var(--card-bg);
+      border-radius: 53px;
+      box-shadow: var(--shadow-sm);
+      padding: 1.4rem 1.1rem 1rem 1.1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-width: 345px;
+      min-height: 115px;
+    }
+    .value-display {
+      margin: 0;
+      margin-bottom: 1.05rem; /* increased gap */
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0.31rem;           /* increased gap for a bigger look */
+      color: var(--primary-green);
+      font-size: 2.2rem;
+      font-weight: 700;
+    }
+    .value-icon {
+      display: inline-block;
+      width: 26px; height: 7px;
+      background: linear-gradient(90deg, #10b981 50%, transparent 0 100%);
+      border-radius: 3px;
+      margin-right: 0.18em;
+      vertical-align: middle;
+      margin-bottom: 1.2px;
+    }
+    .value-unit {
+      font-size: 1.13rem;
+      font-weight: 500;
+      color: var(--text-color-dark);
+      opacity: 0.85;
+      margin-left: 0.045rem;
+    }
+    .card-label {
+      margin-top: 0.055rem;
+      font-weight: 500;
+      color: var(--text-color-dark);
+      font-size: 1.13rem;
+    }
+    .pie-row {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .re-card {
+      background: var(--card-bg);
+      border-radius: 23px;
+      box-shadow: var(--shadow-sm);
+      padding: 2.2rem 1.5rem;
+      min-width: 360px;
+      min-height: 220px;
+      margin-top: 0.3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #renewableEnergyPie {
+      margin: 0 auto 0.8rem auto;
+      display: block;
+      max-width: 115px;
+      max-height: 115px;
+    }
+    .re-pie-legend {
+      margin-top: 0.7rem;
+      display: flex;
+      justify-content: center;
+      gap: 1.15rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .legend-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 0.44em;
+      vertical-align: middle;
+    }
+    .re-mix-dot {
+      background: var(--primary-green);
+    }
+    .nonre-dot {
+      background: #E5E7EB;
+      border: 1.2px solid #ccd5db;
+    }
+  </style>
+</head>
+<body>
+  <div class="main">
+    <div class="header-card">
+      <div class="header-info-left">
+        <div>Organisation Name: <span id="orgName" class="fetched">xxx</span></div>
+        <div>Industry: <span id="industry" class="fetched">xxx</span></div>
+        <div>Address: <span id="address" class="fetched">xxx</span></div>
+        <div>Issued on: <span id="issuedOnText" class="fetched">xxx</span></div>
+      </div>
+      <div class="header-badge-right">
+        <img src="https://deepwoods.in/wp-content/uploads/2025/09/Green-Positive-Building-Logo-1-1.png"
+             alt="Green Positive" class="gp-badge-img" />
+        <div class="badge-title">100% Green Neutral Building</div>
+        <div class="badge-desc">(Scope 2 Neutrality Achieved)</div>
+      </div>
+    </div>
+    <div class="cards-row">
+      <div class="card">
+        <div class="value-display">
+         
+          <span id="electricityVal">--</span>
+          <span class="value-unit">MWh</span>
+        </div>
+        <div class="card-label">Total Electricity Consumption</div>
+      </div>
+      <div class="card">
+        <div class="value-display">
+         
+          <span id="tco2Val">0</span>
+          <span class="value-unit">tCO2e</span>
+        </div>
+        <div class="card-label">Scope 2 Emissions – Market Based</div>
+      </div>
+    </div>
+    <div class="pie-row">
+      <div class="re-card">
+        <canvas id="renewableEnergyPie" width="115" height="115"></canvas>
+        <div class="card-label" style="margin-top: 0.6rem;">Renewable Energy Mix (%)</div>
+        <div class="re-pie-legend">
+          <span><span class="legend-dot re-mix-dot"></span>RE Mix</span>
+          <span><span class="legend-dot nonre-dot"></span>Non-RE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    async function fetchDashboardData() {
+      await ZOHO.CREATOR.init();
+      const params = {
+        appName: "green-positive-net-zero-building",
+        reportName: "Data_for_report_Report",
+        page: 1,
+        pageSize: 1
+      };
+      try {
+        const response = await ZOHO.CREATOR.API.getAllRecords(params);
+        if (response.data && response.data.length > 0) {
+          const org = response.data[0];
+          document.getElementById("orgName").textContent = org.Organisation_Name || "xxx";
+          document.getElementById("industry").textContent = org.Industry || "xxx";
+          document.getElementById("address").textContent = org.Address || "xxx";
+          document.getElementById("issuedOnText").textContent = (org.Year_Type && org.Year_field)
+            ? org.Year_Type + " Year " + org.Year_field
+            : "xxx";
+          const kwh = Number(org.Total_Electricity_Consumption_kWh);
+          document.getElementById("electricityVal").textContent = (!isNaN(kwh) ? (kwh/1000).toFixed(2) : "--");
+          document.getElementById("tco2Val").textContent = 0;
+          const reMix = Number(org.RE_Mix) || 0;
+          const nonRe = 100 - reMix;
+          const ctx = document.getElementById("renewableEnergyPie").getContext("2d");
+          if (window.rePieChart) window.rePieChart.destroy();
+          window.rePieChart = new Chart(ctx, {
+            type: "doughnut",
+            data: {
+              labels: ["RE Mix", "Non-RE"],
+              datasets: [{
+                data: [reMix, nonRe],
+                backgroundColor: ["#10b981","#E5E7EB"],
+                borderWidth: 0,
+                hoverOffset: 4
+              }]
+            },
+            options: {
+              responsive: false,
+              cutout: "78%",
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: function(context) {
+                      let label = context.label || '';
+                      let value = context.parsed || 0;
+                      return label + ' : ' + value + '%';
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+      } catch (err) {
+        document.getElementById("orgName").textContent = "Error";
+        document.getElementById("industry").textContent = "Error";
+        document.getElementById("address").textContent = "Error";
+        document.getElementById("issuedOnText").textContent = "Error";
+        document.getElementById("electricityVal").textContent = "--";
+        document.getElementById("tco2Val").textContent = "0";
+        if (window.rePieChart) window.rePieChart.destroy();
+      }
+    }
+    document.addEventListener("DOMContentLoaded", fetchDashboardData);
+  </script>
+</body>
+</html>

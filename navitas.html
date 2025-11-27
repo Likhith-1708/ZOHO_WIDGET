@@ -1,0 +1,1380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHG Emissions Inventory Report - CY24</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dbeafe 50%, #f9fafb 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header Styles */
+        .header {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #059669 0%, #3b82f6 50%, #0f766e 100%);
+            color: white;
+            text-align: center;
+            padding: 4rem 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4rem;
+            height: 4rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            backdrop-filter: blur(4px);
+            margin-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -0.025em;
+        }
+
+        .header .subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #bbf7d0;
+        }
+
+        .header .description {
+            font-size: 1.25rem;
+            color: #bfdbfe;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 0;
+            backdrop-filter: blur(4px);
+            background: rgba(255, 255, 255, 0.8);
+            overflow: hidden;
+        }
+
+        .metric-card.total {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .metric-card.scope1 {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .metric-card.scope2 {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .metric-card.change {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+        }
+
+        .metric-card-content {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .metric-info h3 {
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .metric-info .value {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-info .unit {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .metric-icon {
+            width: 2rem;
+            height: 2rem;
+            opacity: 0.7;
+        }
+
+        /* Card Styles */
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 0.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 0;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #0f766e 100%);
+            color: white;
+            padding: 2rem;
+            border-top-left-radius: 0.75rem;
+            border-top-right-radius: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-content {
+            padding: 2rem;
+        }
+
+        /* Executive Summary */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .summary-box {
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid;
+        }
+
+        .summary-box.highlights {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #3b82f6;
+        }
+
+        .summary-box.performance {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border-color: #059669;
+        }
+
+        .summary-box h4 {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.125rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .summary-box.highlights h4 {
+            color: #1e40af;
+        }
+
+        .summary-box.performance h4 {
+            color: #047857;
+        }
+
+        .summary-list {
+            list-style: none;
+            space-y: 0.75rem;
+        }
+
+        .summary-list li {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            color: #374151;
+        }
+
+        .summary-list li strong {
+            font-weight: 600;
+        }
+
+        .summary-box.highlights .summary-list li strong {
+            color: #1d4ed8;
+        }
+
+        .summary-box.performance .summary-list li strong {
+            color: #059669;
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 0.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 0;
+            overflow: hidden;
+        }
+
+        .chart-header {
+            color: white;
+            padding: 1.5rem;
+        }
+
+        .chart-header.purple {
+            background: linear-gradient(135deg, #9333ea 0%, #ec4899 100%);
+        }
+
+        .chart-header.indigo {
+            background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+        }
+
+        .chart-header.emerald {
+            background: linear-gradient(135deg, #059669 0%, #0f766e 100%);
+        }
+
+        .chart-header.orange {
+            background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .chart-content {
+            padding: 1.5rem;
+            height: 320px;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            color: #1f2937;
+            border: 0;
+        }
+
+        th.center {
+            text-align: center;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        td.center {
+            text-align: center;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .total-row {
+            background: linear-gradient(135deg, #dbeafe 0%, #bae6fd 100%);
+            font-weight: 700;
+            border: 0;
+        }
+
+        .scope1-total {
+            background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
+            font-weight: 700;
+            border: 0;
+        }
+
+        .scope2-total {
+            background: linear-gradient(135deg, #dbeafe 0%, #bae6fd 100%);
+            font-weight: 700;
+            border: 0;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge.positive {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge.negative {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        /* Grid layouts */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Methodology boxes */
+        .methodology-box {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 2px solid;
+            margin-bottom: 1rem;
+        }
+
+        .methodology-box.scope1 {
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
+
+        .methodology-box.scope2 {
+            background: #dbeafe;
+            border-color: #3b82f6;
+        }
+
+        .methodology-box h4 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .methodology-box.scope1 h4 {
+            color: #dc2626;
+        }
+
+        .methodology-box.scope2 h4 {
+            color: #2563eb;
+        }
+
+        .methodology-box p {
+            font-size: 0.875rem;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .methodology-box ul {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-left: 1rem;
+        }
+
+        .methodology-box li {
+            margin-bottom: 0.25rem;
+        }
+
+        /* Data Quality */
+        .data-quality {
+            background: linear-gradient(135deg, #fefce8 0%, #fed7aa 100%);
+            border: 2px solid #f59e0b;
+        }
+
+        .data-quality h4 {
+            color: #92400e;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            font-size: 1.125rem;
+        }
+
+        .data-quality-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .data-quality ul {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .data-quality li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 2rem;
+            font-size: 0.875rem;
+        }
+
+        .footer p {
+            margin-bottom: 0.25rem;
+        }
+
+        .footer .main {
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { 
+                padding: 1rem; 
+            }
+            
+            .header h1 { 
+                font-size: 2.5rem; 
+            }
+            
+            .charts-grid { 
+                grid-template-columns: 1fr; 
+            }
+            
+            .summary-grid { 
+                grid-template-columns: 1fr; 
+            }
+            
+            .two-col-grid { 
+                grid-template-columns: 1fr; 
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Icons */
+        .icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        .icon-lg {
+            width: 3rem;
+            height: 3rem;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="header-icon">
+                    <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519L20.69 11.15a1 1 0 0 0 .73 1.342l5.134 1.02a.5.5 0 0 1 .28.863l-7.613 4.396a1 1 0 0 0-.46 1.378l2.374 4.111a.5.5 0 0 1-.813.519l-5.277-3.642a1 1 0 0 0-1.21 0l-5.277 3.642a.5.5 0 0 1-.813-.519l2.374-4.111a1 1 0 0 0-.46-1.378L.042 14.375a.5.5 0 0 1 .28-.863l5.134-1.02a1 1 0 0 0 .73-1.342L4.895 6.019a.5.5 0 0 1 .798-.519l4.277 3.663a1 1 0 0 0 1.516-.294l2.952-5.604Z"/>
+                    </svg>
+                </div>
+                <h1>GHG Emissions Inventory Report</h1>
+                <p class="subtitle">Calendar Year 2024</p>
+                <p class="description">Scope 1 & Scope 2 Emissions Analysis</p>
+            </div>
+        </div>
+
+        <!-- Key Metrics Cards -->
+        <div class="metrics-grid">
+            <div class="metric-card total">
+                <div class="metric-card-content">
+                    <div class="metric-info">
+                        <h3>Total Emissions</h3>
+                        <div class="value">808.3</div>
+                        <div class="unit">tCO₂e</div>
+                    </div>
+                    <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="20" x2="12" y2="10"></line>
+                        <line x1="18" y1="20" x2="18" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="16"></line>
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="metric-card scope1">
+                <div class="metric-card-content">
+                    <div class="metric-info">
+                        <h3>Scope 1</h3>
+                        <div class="value">8.1</div>
+                        <div class="unit">tCO₂e</div>
+                    </div>
+                    <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="metric-card scope2">
+                <div class="metric-card-content">
+                    <div class="metric-info">
+                        <h3>Scope 2</h3>
+                        <div class="value">800.1</div>
+                        <div class="unit">tCO₂e</div>
+                    </div>
+                    <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"></polygon>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="metric-card change">
+                <div class="metric-card-content">
+                    <div class="metric-info">
+                        <h3>YoY Change</h3>
+                        <div class="value">+3.5%</div>
+                        <div class="unit">vs CY23</div>
+                    </div>
+                    <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23,6 13.5,15.5 8.5,10.5 1,18"></polyline>
+                        <polyline points="17,6 23,6 23,12"></polyline>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519L20.69 11.15a1 1 0 0 0 .73 1.342l5.134 1.02a.5.5 0 0 1 .28.863l-7.613 4.396a1 1 0 0 0-.46 1.378l2.374 4.111a.5.5 0 0 1-.813.519l-5.277-3.642a1 1 0 0 0-1.21 0l-5.277 3.642a.5.5 0 0 1-.813-.519l2.374-4.111a1 1 0 0 0-.46-1.378L.042 14.375a.5.5 0 0 1 .28-.863l5.134-1.02a1 1 0 0 0 .73-1.342L4.895 6.019a.5.5 0 0 1 .798-.519l4.277 3.663a1 1 0 0 0 1.516-.294l2.952-5.604Z"/>
+                    </svg>
+                    Executive Summary
+                </h2>
+            </div>
+            <div class="card-content">
+                <p style="font-size: 1.125rem; margin-bottom: 1.5rem; color: #374151;">
+                    This comprehensive report presents our company's greenhouse gas (GHG) emissions inventory for Calendar Year 2024 (CY24), 
+                    covering Scope 1 (direct emissions) and Scope 2 (purchased electricity) emissions across all operational locations worldwide.
+                </p>
+                <div class="summary-grid">
+                    <div class="summary-box highlights">
+                        <h4>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="20" x2="12" y2="10"></line>
+                                <line x1="18" y1="20" x2="18" y2="4"></line>
+                                <line x1="6" y1="20" x2="6" y2="16"></line>
+                            </svg>
+                            Key Highlights CY24
+                        </h4>
+                        <ul class="summary-list">
+                            <li>
+                                <span>Total Emissions:</span>
+                                <strong>808.27 tCO₂e</strong>
+                            </li>
+                            <li>
+                                <span>Scope 1 Emissions:</span>
+                                <strong>8.14 tCO₂e</strong>
+                            </li>
+                            <li>
+                                <span>Scope 2 Emissions:</span>
+                                <strong>800.13 tCO₂e</strong>
+                            </li>
+                            <li>
+                                <span>Coverage:</span>
+                                <strong>6 global locations</strong>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="summary-box performance">
+                        <h4>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23,6 13.5,15.5 8.5,10.5 1,18"></polyline>
+                                <polyline points="17,6 23,6 23,12"></polyline>
+                            </svg>
+                            Year-over-Year Performance
+                        </h4>
+                        <ul class="summary-list">
+                            <li>
+                                <span>Total Change:</span>
+                                <strong>+3.5%</strong>
+                            </li>
+                            <li>
+                                <span>Scope 1 Change:</span>
+                                <strong>-1.8%</strong>
+                            </li>
+                            <li>
+                                <span>Scope 2 Change:</span>
+                                <strong>+3.6%</strong>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+            <!-- Yearly Comparison Chart -->
+            <div class="chart-card">
+                <div class="chart-header purple">
+                    <h3 class="chart-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="20" x2="12" y2="10"></line>
+                            <line x1="18" y1="20" x2="18" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="16"></line>
+                        </svg>
+                        Emissions Comparison by Year
+                    </h3>
+                </div>
+                <div class="chart-content">
+                    <canvas id="yearlyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Pie Chart -->
+            <div class="chart-card">
+                <div class="chart-header indigo">
+                    <h3 class="chart-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                            <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+                        </svg>
+                        CY24 Emissions Breakdown
+                    </h3>
+                </div>
+                <div class="chart-content">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Emission Intensity Chart -->
+            <div class="chart-card">
+                <div class="chart-header orange">
+                    <h3 class="chart-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23,6 13.5,15.5 8.5,10.5 1,18"></polyline>
+                            <polyline points="17,6 23,6 23,12"></polyline>
+                        </svg>
+                        Emission Intensity
+                    </h3>
+                </div>
+                <div class="chart-content">
+                    <canvas id="intensityChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Location Breakdown Chart -->
+            <div class="chart-card">
+                <div class="chart-header emerald">
+                    <h3 class="chart-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="20" x2="12" y2="10"></line>
+                            <line x1="18" y1="20" x2="18" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="16"></line>
+                        </svg>
+                        Emissions by Location (CY24)
+                    </h3>
+                </div>
+                <div class="chart-content">
+                    <canvas id="locationChart"></canvas>
+                </div>
+            </div>
+        </div>
+<!-- Detailed Breakdown Table -->
+        <div class="card">
+            <div class="card-header purple">
+                <h2 class="card-title">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                    Detailed Emissions Breakdown
+                </h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr class="purple-header">
+                            <th>Emission Source</th>
+                            <th class="center">CY23 (tCO₂e)</th>
+                            <th class="center">CY24 (tCO₂e)</th>
+                            <th class="center">Change (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <strong style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+                                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                                    </svg>
+                                    Scope 1 - Mechanical
+                                </strong>
+                            </td>
+                            <td class="center">19.36</td>
+                            <td class="center">8.14</td>
+                            <td class="center">
+                                <span class="badge positive">-58.0%</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <strong style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                                        <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"></polygon>
+                                    </svg>
+                                    Scope 2 - Purchased Electricity - Location-Based
+                                </strong>
+                            </td>
+                            <td class="center">772.79</td>
+                            <td class="center">801.28</td>
+                            <td class="center">
+                                <span class="badge negative">+3.7%</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <strong style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                                        <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"></polygon>
+                                    </svg>
+                                    Scope 2 - Purchased Electricity - Market-Based
+                                </strong>
+                            </td>
+                            <td class="center">51.23</td>
+                            <td class="center">382.65</td>
+                            <td class="center">
+                                <span class="badge negative">+647.0%</span>
+                            </td>
+                        </tr>
+                        <tr class="purple-total">
+                            <td><strong>Total (Scope 1 + Scope 2 Location-Based)</strong></td>
+                            <td class="center"><strong>792.15</strong></td>
+                            <td class="center"><strong>809.42</strong></td>
+                            <td class="center">
+                                <span style="padding: 0.25rem 0.5rem; border-radius: 9999px; background: #9333ea; color: white; font-size: 0.875rem; font-weight: 700;">+2.2%</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        
+        <!-- Location Tables -->
+        <div class="two-col-grid">
+            <!-- Scope 1 Table -->
+            <div class="card">
+                <div class="card-header" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                    <h2 class="card-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                        Scope 1 Emissions by Location
+                    </h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr style="background: #fef2f2;">
+                                <th>Location</th>
+                                <th class="center">CY23</th>
+                                <th class="center">CY24</th>
+                                <th class="center">Change</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Princeton US</td><td class="center">0.00</td><td class="center">0.00</td><td class="center"><span style="color: #6b7280;">N/A</span></td></tr>
+                            <tr><td>Pottstown US</td><td class="center">0.72</td><td class="center">0.68</td><td class="center"><span class="badge positive">-5.6%</span></td></tr>
+                            <tr><td>Gaithersburg US</td><td class="center">0.00</td><td class="center">0.00</td><td class="center"><span style="color: #6b7280;">N/A</span></td></tr>
+                            <tr><td>Bengaluru IN</td><td class="center">4.15</td><td class="center">3.92</td><td class="center"><span class="badge positive">-5.5%</span></td></tr>
+                            <tr><td>Chennai IN</td><td class="center">3.82</td><td class="center">3.54</td><td class="center"><span class="badge positive">-7.3%</span></td></tr>
+                            <tr><td>Portsmouth UK</td><td class="center">0.00</td><td class="center">0.00</td><td class="center"><span style="color: #6b7280;">N/A</span></td></tr>
+                            <tr class="scope1-total">
+                                <td><strong>Total Scope 1</strong></td>
+                                <td class="center"><strong>8.29</strong></td>
+                                <td class="center"><strong>8.14</strong></td>
+                                <td class="center">
+                                    <span style="padding: 0.25rem 0.5rem; border-radius: 9999px; background: #fca5a5; color: #7f1d1d; font-size: 0.875rem; font-weight: 700;">-1.8%</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Scope 2 Table -->
+            <div class="card">
+                <div class="card-header" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                    <h2 class="card-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"></polygon>
+                        </svg>
+                        Scope 2 Emissions by Location
+                    </h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr style="background: #dbeafe;">
+                                <th>Location</th>
+                                <th class="center">CY23</th>
+                                <th class="center">CY24</th>
+                                <th class="center">Change</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Princeton US</td><td class="center">32.15</td><td class="center">30.93</td><td class="center"><span class="badge positive">-3.8%</span></td></tr>
+                            <tr><td>Pottstown US</td><td class="center">12.08</td><td class="center">11.45</td><td class="center"><span class="badge positive">-5.2%</span></td></tr>
+                            <tr><td>Gaithersburg US</td><td class="center">4.52</td><td class="center">4.18</td><td class="center"><span class="badge positive">-7.5%</span></td></tr>
+                            <tr><td>Bengaluru IN</td><td class="center">485.22</td><td class="center">502.35</td><td class="center"><span class="badge negative">+3.5%</span></td></tr>
+                            <tr><td>Chennai IN</td><td class="center">243.78</td><td class="center">251.69</td><td class="center"><span class="badge negative">+3.2%</span></td></tr>
+                            <tr><td>Portsmouth UK</td><td class="center">0.71</td><td class="center">0.67</td><td class="center"><span class="badge positive">-5.6%</span></td></tr>
+                            <tr class="scope2-total">
+                                <td><strong>Total Scope 2</strong></td>
+                                <td class="center"><strong>772.44</strong></td>
+                                <td class="center"><strong>800.13</strong></td>
+                                <td class="center">
+                                    <span style="padding: 0.25rem 0.5rem; border-radius: 9999px; background: #93c5fd; color: #1e3a8a; font-size: 0.875rem; font-weight: 700;">+3.6%</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom sections -->
+        <div class="two-col-grid">
+            <!-- Emission Intensity -->
+            <div class="card">
+                <div class="card-header" style="background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);">
+                    <h2 class="card-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23,6 13.5,15.5 8.5,10.5 1,18"></polyline>
+                            <polyline points="17,6 23,6 23,12"></polyline>
+                        </svg>
+                        Emission Intensity
+                    </h2>
+                </div>
+                <div class="card-content">
+                    <p style="color: #374151; margin-bottom: 1.5rem;">
+                        Emission intensity measures our greenhouse gas emissions relative to our business activity, 
+                        providing insight into our emissions efficiency over time.
+                    </p>
+                    <div style="background: linear-gradient(135deg, #fed7aa 0%, #fecaca 100%); padding: 1.5rem; border-radius: 0.75rem; border: 2px solid #f97316;">
+                        <h4 style="font-weight: 700; margin-bottom: 1rem; color: #9a3412;">CY24 Intensity Metrics</h4>
+                        <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 1rem;">
+                            * Assuming revenue of $100M for calculation purposes
+                        </p>
+                        <div style="space-y: 0.75rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                                <span style="font-size: 0.875rem;">Scope 1+2 per Revenue:</span>
+                                <span style="font-weight: 700; color: #f97316;">8.08 tCO₂e/$M</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                                <span style="font-size: 0.875rem;">Scope 1 per Revenue:</span>
+                                <span style="font-weight: 700; color: #dc2626;">0.08 tCO₂e/$M</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 0.875rem;">Scope 2 per Revenue:</span>
+                                <span style="font-weight: 700; color: #2563eb;">8.00 tCO₂e/$M</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Methodology -->
+            <div class="card">
+                <div class="card-header" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%);">
+                    <h2 class="card-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519L20.69 11.15a1 1 0 0 0 .73 1.342l5.134 1.02a.5.5 0 0 1 .28.863l-7.613 4.396a1 1 0 0 0-.46 1.378l2.374 4.111a.5.5 0 0 1-.813.519l-5.277-3.642a1 1 0 0 0-1.21 0l-5.277 3.642a.5.5 0 0 1-.813-.519l2.374-4.111a1 1 0 0 0-.46-1.378L.042 14.375a.5.5 0 0 1 .28-.863l5.134-1.02a1 1 0 0 0 .73-1.342L4.895 6.019a.5.5 0 0 1 .798-.519l4.277 3.663a1 1 0 0 0 1.516-.294l2.952-5.604Z"/>
+                        </svg>
+                        Methodology
+                    </h2>
+                </div>
+                <div class="card-content">
+                    <div style="margin-bottom: 1.5rem;">
+                        <h4 style="font-weight: 700; margin-bottom: 0.75rem; color: #1f2937;">GHG Protocol Standards</h4>
+                        <p style="color: #374151; font-size: 0.875rem; margin-bottom: 1rem;">
+                            This inventory was prepared in accordance with the World Resources Institute (WRI) and World Business Council 
+                            for Sustainable Development (WBCSD) Greenhouse Gas Protocol Corporate Accounting and Reporting Standard.
+                        </p>
+                    </div>
+                    
+                    <div class="methodology-box scope1">
+                        <h4>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                            Scope 1 Emissions
+                        </h4>
+                        <p>Direct GHG emissions from sources owned or controlled by the company:</p>
+                        <ul>
+                            <li>• Combustion of fossil fuels in company vehicles</li>
+                            <li>• On-site fuel combustion for heating/cooling</li>
+                            <li>• Fugitive emissions from refrigerants</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="methodology-box scope2">
+                        <h4>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"></polygon>
+                            </svg>
+                            Scope 2 Emissions
+                        </h4>
+                        <p>Indirect GHG emissions from purchased electricity:</p>
+                        <ul>
+                            <li>• Purchased electricity for facilities</li>
+                            <li>• Location-based emission factors applied</li>
+                            <li>• Regional grid emission factors used</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Quality Note -->
+        <div class="card data-quality">
+            <div class="card-content">
+                <h4>Data Quality & Limitations</h4>
+                <div class="data-quality-grid">
+                    <ul>
+                        <li>• Primary data used where available, supplemented with estimates</li>
+                        <li>• Emission factors sourced from EPA, IEA, and local grid operators</li>
+                    </ul>
+                    <ul>
+                        <li>• Data represents calendar year 2024 operations</li>
+                        <li>• Uncertainty estimated at ±10% for Scope 1 and ±15% for Scope 2</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p class="main">© 2024 Company Name. GHG Emissions Inventory Report - Calendar Year 2024</p>
+            <p>Report prepared in accordance with GHG Protocol Corporate Standard</p>
+        </div>
+    </div>
+
+    <script>
+        // Sample data
+        const scope1Data = [
+            { location: 'Princeton US', cy24: 0, cy23: 0 },
+            { location: 'Pottstown US', cy24: 0.68, cy23: 0.72 },
+            { location: 'Gaithersburg US', cy24: 0, cy23: 0 },
+            { location: 'Bengaluru IN', cy24: 3.92, cy23: 4.15 },
+            { location: 'Chennai IN', cy24: 3.54, cy23: 3.82 },
+            { location: 'Portsmouth UK', cy24: 0, cy23: 0 }
+        ];
+
+        const scope2Data = [
+            { location: 'Princeton US', cy24: 30.93, cy23: 32.15 },
+            { location: 'Pottstown US', cy24: 11.45, cy23: 12.08 },
+            { location: 'Gaithersburg US', cy24: 4.18, cy23: 4.52 },
+            { location: 'Bengaluru IN', cy24: 502.35, cy23: 485.22 },
+            { location: 'Chennai IN', cy24: 251.69, cy23: 243.78 },
+            { location: 'Portsmouth UK', cy24: 0.67, cy23: 0.71 }
+        ];
+
+        const scope1Total24 = scope1Data.reduce((sum, item) => sum + item.cy24, 0);
+        const scope1Total23 = scope1Data.reduce((sum, item) => sum + item.cy23, 0);
+        const scope2Total24 = scope2Data.reduce((sum, item) => sum + item.cy24, 0);
+        const scope2Total23 = scope2Data.reduce((sum, item) => sum + item.cy23, 0);
+        const totalEmissions24 = scope1Total24 + scope2Total24;
+        const totalEmissions23 = scope1Total23 + scope2Total23;
+
+        // Chart 1: Yearly Comparison
+        const yearlyCtx = document.getElementById('yearlyChart').getContext('2d');
+        new Chart(yearlyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['CY23', 'CY24'],
+                datasets: [{
+                    label: 'Scope 1',
+                    data: [scope1Total23, scope1Total24],
+                    backgroundColor: '#ef4444',
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }, {
+                    label: 'Scope 2',
+                    data: [scope2Total23, scope2Total24],
+                    backgroundColor: '#3b82f6',
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom', 
+                        labels: { 
+                            padding: 20,
+                            usePointStyle: true,
+                            font: {
+                                size: 12
+                            }
+                        } 
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#1f2937',
+                        bodyColor: '#374151',
+                        borderColor: '#e5e7eb',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        displayColors: true
+                    }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        title: { 
+                            display: true, 
+                            text: 'Emissions (tCO₂e)',
+                            color: '#6b7280',
+                            font: {
+                                size: 12,
+                                weight: 600
+                            }
+                        },
+                        grid: {
+                            color: '#f3f4f6'
+                        },
+                        ticks: {
+                            color: '#6b7280'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#6b7280'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chart 2: Emission Intensity (dual y-axis)
+        const intensityCtx = document.getElementById('intensityChart').getContext('2d');
+        new Chart(intensityCtx, {
+            type: 'bar',
+            data: {
+                labels: ['CY23', 'CY24'],
+                datasets: [{
+                    label: 'Total Emissions (tCO₂e)',
+                    data: [totalEmissions23, totalEmissions24],
+                    backgroundColor: '#60a5fa',
+                    borderRadius: 8,
+                    yAxisID: 'y'
+                }, {
+                    label: 'Emission Intensity (tCO₂e/$M)',
+                    data: [7.81, 8.08],
+                    borderColor: '#ec4899',
+                    backgroundColor: '#ec4899',
+                    type: 'line',
+                    tension: 0.4,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    pointBackgroundColor: '#ec4899',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { 
+                    mode: 'index', 
+                    intersect: false 
+                },
+                plugins: {
+                    legend: { 
+                        position: 'bottom', 
+                        labels: { 
+                            padding: 20,
+                            usePointStyle: true,
+                            font: {
+                                size: 12
+                            }
+                        } 
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#1f2937',
+                        bodyColor: '#374151',
+                        borderColor: '#e5e7eb',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        displayColors: true
+                    }
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        beginAtZero: true,
+                        title: { 
+                            display: true, 
+                            text: 'Emissions (tCO₂e)',
+                            color: '#6b7280',
+                            font: {
+                                size: 12,
+                                weight: 600
+                            }
+                        },
+                        max: 900,
+                        grid: {
+                            color: '#f3f4f6'
+                        },
+                        ticks: {
+                            color: '#6b7280'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: { 
+                            display: true, 
+                            text: 'Emission Intensity (tCO₂e/$M)',
+                            color: '#6b7280',
+                            font: {
+                                size: 12,
+                                weight: 600
+                            }
+                        },
+                        min: 7,
+                        max: 9,
+                        grid: { 
+                            drawOnChartArea: false 
+                        },
+                        ticks: {
+                            color: '#6b7280'
+                        }
+                    },
+                    x: { 
+                        title: { 
+                            display: true, 
+                            text: 'YEAR',
+                            color: '#6b7280',
+                            font: {
+                                size: 12,
+                                weight: 600
+                            }
+                        },
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#6b7280'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chart 3: Location Breakdown
+        const locationCtx = document.getElementById('locationChart').getContext('2d');
+        const locationData = scope1Data.map(item => ({
+            location: item.location.split(' ')[0],
+            scope1: item.cy24,
+            scope2: scope2Data.find(s2 => s2.location === item.location)?.cy24 || 0
+        }));
+
+        new Chart(locationCtx, {
+            type: 'bar',
+            data: {
+                labels: locationData.map(item => item.location),
+                datasets: [{
+                    label: 'Scope 1',
+                    data: locationData.map(item => item.scope1),
+                    backgroundColor: '#ef4444',
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }, {
+                    label: 'Scope 2',
+                    data: locationData.map(item => item.scope2),
+                    backgroundColor: '#3b82f6',
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom', 
+                        labels: { 
+                            padding: 20,
+                            usePointStyle: true,
+                            font: {
+                                size: 12
+                            }
+                        } 
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#1f2937',
+                        bodyColor: '#374151',
+                        borderColor: '#e5e7eb',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        displayColors: true
+                    }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        title: { 
+                            display: true, 
+                            text: 'Emissions (tCO₂e)',
+                            color: '#6b7280',
+                            font: {
+                                size: 12,
+                                weight: 600
+                            }
+                        },
+                        grid: {
+                            color: '#f3f4f6'
+                        },
+                        ticks: {
+                            color: '#6b7280'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#6b7280'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chart 4: Pie Chart
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Scope 1', 'Scope 2'],
+                datasets: [{
+                    data: [scope1Total24, scope2Total24],
+                    backgroundColor: ['#ef4444', '#3b82f6'],
+                    borderWidth: 3,
+                    borderColor: '#ffffff',
+                    hoverBorderWidth: 4,
+                    hoverBorderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom', 
+                        labels: { 
+                            padding: 20,
+                            usePointStyle: true,
+                            font: {
+                                size: 12
+                            }
+                        } 
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#1f2937',
+                        bodyColor: '#374151',
+                        borderColor: '#e5e7eb',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                const percentage = ((value / (scope1Total24 + scope2Total24)) * 100).toFixed(1);
+                                return `${label}: ${value.toFixed(2)} tCO₂e (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

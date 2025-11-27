@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climate Pledge Certificate</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .certificate-container {
+            background: white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .certificate {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            width: 1000px;
+            height: 700px;
+            padding: 60px;
+            position: relative;
+            border: 12px solid #10b981;
+            box-sizing: border-box;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(16, 185, 129, 0.03) 0%, transparent 50%);
+        }
+
+        .certificate::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border: 3px solid #bbf7d0;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .certificate-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .certificate-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .certificate-seal {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+            border: 6px solid #ffffff;
+            position: relative;
+        }
+
+        .certificate-seal::after {
+            content: '';
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border: 2px dashed #bbf7d0;
+            border-radius: 50%;
+            top: -16px;
+            left: -16px;
+        }
+
+        .certificate-seal svg {
+            width: 60px;
+            height: 60px;
+            color: white;
+        }
+
+        .certificate h1 {
+            font-family: 'Georgia', serif;
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .certificate-subtitle {
+            font-size: 1.3rem;
+            color: #6b7280;
+            font-style: italic;
+            margin-bottom: 40px;
+            font-family: 'Georgia', serif;
+        }
+
+        .certificate-body {
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .certificate-name {
+            font-family: 'Georgia', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: #10b981;
+            padding: 25px 0;
+            margin: 35px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            background: linear-gradient(90deg, transparent, #f0fdf4, transparent);
+            border-top: 4px solid #bbf7d0;
+            border-bottom: 4px solid #bbf7d0;
+        }
+
+        .certificate-name::before,
+        .certificate-name::after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #10b981, #059669);
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .certificate-name::before {
+            left: -100px;
+        }
+
+        .certificate-name::after {
+            right: -100px;
+        }
+
+        .certificate-details {
+            font-size: 1.4rem;
+            line-height: 2;
+            color: #374151;
+            margin: 35px 0;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            font-family: 'Georgia', serif;
+        }
+
+        .certificate-details strong {
+            color: #10b981;
+            font-weight: 700;
+        }
+
+        .certificate-stats {
+            display: flex;
+            justify-content: center;
+            gap: 100px;
+            margin: 45px 0;
+            padding: 25px;
+            background: rgba(240, 253, 244, 0.6);
+            border-radius: 15px;
+            border: 2px solid #bbf7d0;
+        }
+
+        .certificate-stat {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .certificate-stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #10b981;
+            display: block;
+            font-family: 'Georgia', serif;
+        }
+
+        .certificate-stat-label {
+            font-size: 1rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 8px;
+        }
+
+        .certificate-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 3px solid #e5e7eb;
+        }
+
+        .certificate-qr {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .qr-code {
+            width: 100px;
+            height: 100px;
+            border: 3px solid #10b981;
+            border-radius: 12px;
+            padding: 8px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .qr-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .certificate-id-section {
+            text-align: right;
+            font-size: 1rem;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .certificate-initiative {
+            font-weight: 700;
+            color: #10b981;
+            margin-bottom: 8px;
+        }
+
+        .certificate-id {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .decorative-corners {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #bbf7d0;
+        }
+
+        .corner-tl {
+            top: 40px;
+            left: 40px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-tr {
+            top: 40px;
+            right: 40px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner-bl {
+            bottom: 40px;
+            left: 40px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner-br {
+            bottom: 40px;
+            right: 40px;
+            border-left: none;
+            border-top: none;
+        }
+
+        @media (max-width: 1100px) {
+            .certificate {
+                width: 95vw;
+                height: auto;
+                min-height: 600px;
+                padding: 40px 30px;
+            }
+            
+            .certificate h1 {
+                font-size: 2.5rem;
+            }
+            
+            .certificate-name {
+                font-size: 3rem;
+            }
+            
+            .certificate-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .certificate-footer {
+                flex-direction: column;
+                gap: 30px;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate-container">
+        <div class="certificate" id="certificateContent">
+            <!-- Decorative corners -->
+            <div class="decorative-corners corner-tl"></div>
+            <div class="decorative-corners corner-tr"></div>
+            <div class="decorative-corners corner-bl"></div>
+            <div class="decorative-corners corner-br"></div>
+
+            <div class="certificate-content">
+                <div class="certificate-header">
+                    <div class="certificate-seal">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </div>
+                    <h1>Certificate of Climate Commitment</h1>
+                    <div class="certificate-subtitle">This certifies that</div>
+                </div>
+
+                <div class="certificate-body">
+                    <div class="certificate-name" id="certificateName">LIKHITH H</div>
+                    
+                    <div class="certificate-details">
+                        from <strong id="certificateOrg">Deepwoods</strong> in <strong id="certificateCountry">India</strong><br>
+                        has successfully completed the Climate Pledge Quiz<br>
+                        and demonstrated commitment to environmental sustainability
+                    </div>
+
+                    <div class="certificate-stats">
+                        <div class="certificate-stat">
+                            <span class="certificate-stat-value" id="certificateScore">6/6</span>
+                            <div class="certificate-stat-label">Quiz Score</div>
+                        </div>
+                        <div class="certificate-stat">
+                            <span class="certificate-stat-value" style="color:#2563eb;" id="certificateDate">June 6, 2025</span>
+                            <div class="certificate-stat-label">Date Completed</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="certificate-footer">
+                    <div class="certificate-qr">
+                        <div class="qr-code" id="certificateQR"></div>
+                        <div class="qr-label">Scan to Verify</div>
+                    </div>
+                    
+                    <div class="certificate-id-section">
+                        <div class="certificate-initiative">Climate Pledge Initiative 2024</div>
+                        <div>Certificate ID: <span class="certificate-id" id="certificateId">CP-1749201943068</span></div>
+                        <div style="margin-top: 8px; font-size: 0.9rem;">verify.climatepledge.org</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Certificate data and QR generation
+        function initializeCertificate() {
+            const certificateId = "CP-" + Date.now();
+            
+            // Update certificate fields
+            document.getElementById('certificateName').textContent = "LIKHITH H";
+            document.getElementById('certificateOrg').textContent = "Deepwoods";
+            document.getElementById('certificateCountry').textContent = "India";
+            document.getElementById('certificateScore').textContent = "6/6";
+            document.getElementById('certificateDate').textContent = "June 6, 2025";
+            document.getElementById('certificateId').textContent = certificateId;
+
+            // Generate verification QR code
+            const verificationUrl = `https://verify.climatepledge.org/cert/${certificateId}?name=${encodeURIComponent('LIKHITH H')}&org=${encodeURIComponent('Deepwoods')}`;
+            
+            // Clear any existing QR code
+            document.getElementById('certificateQR').innerHTML = "";
+            
+            // Generate new QR code
+            new QRCode(document.getElementById('certificateQR'), {
+                text: verificationUrl,
+                width: 100,
+                height: 100,
+                colorDark: "#10b981",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        // Download certificate as PDF
+        async function downloadCertificate() {
+            const element = document.getElementById('certificateContent');
+            const canvas = await html2canvas(element, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                useCORS: true,
+                allowTaint: true
+            });
+            
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: 'landscape',
+                unit: 'px',
+                format: [canvas.width, canvas.height]
+            });
+            
+            const imgData = canvas.toDataURL('image/png');
+            pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+            pdf.save(`Climate_Certificate_${document.getElementById('certificateName').textContent.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        // Initialize certificate when page loads
+        document.addEventListener('DOMContentLoaded', initializeCertificate);
+    </script>
+</body>
+</html>

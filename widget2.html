@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Supplier Table Widget</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap"
+            rel="stylesheet"
+        />
+        <!-- Styling -->
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            html {
+                font-size: 62.5%;
+            }
+
+            body {
+                font-family: 'Open Sans', sans-serif;
+                padding: 0 4rem;
+            }
+
+            header {
+                padding: 2.5rem;
+                text-align: center;
+            }
+
+            header h1 {
+                font-size: 3rem;
+            }
+
+            .progress-container {
+                width: 100%;
+                overflow: hidden;
+            }
+
+            .info-bar {
+                display: flex;
+                justify-content: space-between;
+                padding: 1rem 0.5rem;
+            }
+
+            .days-left {
+                font-size: 1.4rem;
+                font-weight: bold;
+            }
+
+            .closing-date {
+                font-size: 1.4rem;
+            }
+
+            .progress-bar {
+                height: 30px;
+                display: flex;
+                width: 100%;
+            }
+
+            .progress-section {
+                width: 2%;
+                height: 100%;
+                margin: 0 0.5rem;
+            }
+
+            .complete {
+                border-radius: 1rem;
+                background-color: #2cc967;
+            }
+
+            .incomplete {
+                border-radius: 1rem;
+                background-color: rgba(41, 41, 41, 0.25);
+            }
+
+            .flex {
+                margin-top: 5rem;
+                display: flex;
+                gap: 4rem;
+            }
+
+            .box-1 {
+                flex: 45%;
+                text-align: center;
+            }
+
+            .box-1 h2 {
+                font-size: 2rem;
+                margin-bottom: 3rem;
+            }
+
+            .box-2 {
+                flex: 55%;
+            }
+
+            .gauge-container {
+                display: flex;
+                flex-direction: column;
+                position: relative;
+                width: 50%;
+                margin: 0 auto 2rem auto;
+            }
+
+            .gauge-display {
+                position: relative;
+                width: 100%;
+                height: 100%;
+            }
+
+            .gauge-display svg {
+                width: 100%;
+                height: 100%;
+                transform: rotate(135deg);
+            }
+
+            .gauge-display circle {
+                fill: none;
+                stroke-width: 20;
+                stroke-linecap: round;
+            }
+
+            .gauge-bg {
+                stroke: rgba(44, 201, 104, 0.15);
+                stroke-dasharray: 235.5 314; /* 75% of the circle */
+            }
+
+            .gauge-value {
+                stroke: #2cc967;
+                stroke-dasharray: 235.5; /* 75% of the circle */
+                transition: stroke-dashoffset 0.5s;
+            }
+
+            .gauge-center {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 140px;
+                height: 140px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .gauge-text {
+                font-size: 4.5rem;
+                font-weight: bold;
+                color: #333;
+            }
+
+            .stats-container {
+                display: flex;
+                width: 100%;
+                justify-content: space-evenly;
+            }
+
+            .stat-box {
+                min-width: 10rem;
+                text-align: center;
+            }
+
+            .stat-label {
+                padding: 0.6rem 1rem;
+                border-radius: 0.5rem;
+                font-size: 1.4rem;
+                font-weight: bold;
+                margin-bottom: 5px;
+            }
+
+            .stat-number {
+                font-size: 2.4rem;
+                font-weight: bold;
+                color: #333;
+            }
+
+            .label-all {
+                background-color: rgba(56, 122, 197, 0.1);
+                color: #387ac5;
+            }
+
+            .label-answered {
+                background-color: rgba(44, 201, 104, 0.1);
+                color: #2cc967;
+            }
+
+            .label-unanswered {
+                background-color: rgba(255, 56, 56, 0.1);
+                color: #ff3838;
+            }
+
+            .section-card {
+                display: flex;
+                align-items: center;
+                border-radius: 1rem;
+                padding: 1.75rem;
+                margin-bottom: 15px;
+            }
+
+            .section-card .icon {
+                width: 4.5rem;
+                height: 4.5rem;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-right: 20px;
+                flex-shrink: 0;
+                background-color: white;
+            }
+
+            .section-card .info {
+                flex-grow: 1;
+            }
+
+            .section-card .section-number {
+                font-size: 1.2rem;
+                font-weight: 500;
+            }
+
+            .section-card .section-title {
+                font-size: 1.8rem;
+                font-weight: 600;
+            }
+
+            .section-card .progress {
+                font-size: 2.4rem;
+                font-weight: 700;
+                text-align: right;
+                flex-shrink: 0;
+                width: 80px;
+            }
+
+            /* Section-specific styling */
+            .section-1 {
+                background-color: rgba(102, 44, 201, 0.1);
+            }
+
+            .section-1 .section-title,
+            .section-1 .progress {
+                color: #662cc9;
+            }
+
+            .section-2 {
+                background-color: rgba(44, 201, 104, 0.1);
+            }
+
+            .section-2 .section-title,
+            .section-2 .progress {
+                color: #2cc967;
+            }
+
+            .section-3 {
+                background-color: rgba(255, 122, 27, 0.1);
+            }
+
+            .section-3 .section-title,
+            .section-3 .progress {
+                color: #ff7a1b;
+            }
+
+            .section-4 {
+                background-color: rgba(56, 122, 197, 0.1);
+            }
+
+            .section-4 .section-title,
+            .section-4 .progress {
+                color: #387ac5;
+            }
+
+            .section-5 {
+                background-color: rgba(255, 176, 28, 0.1);
+            }
+
+            .section-5 .section-title,
+            .section-5 .progress {
+                color: #ffae1c;
+            }
+
+            .title-container {
+                margin-bottom: 20px;
+                text-align: center;
+            }
+
+            /* Controls Panel */
+            .controls-panel {
+                background-color: white;
+                margin-top: 2rem;
+            }
+
+            .controls-title {
+                font-size: 18px;
+                font-weight: 600;
+                color: #333;
+                margin-bottom: 15px;
+            }
+
+            .controls-form {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 15px;
+                align-items: flex-end;
+            }
+
+            .form-group {
+                flex-grow: 1;
+                min-width: 120px;
+            }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 5px;
+                color: #555;
+                font-weight: 500;
+                font-size: 14px;
+            }
+
+            .form-group select,
+            .form-group input {
+                width: 100%;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                font-size: 16px;
+            }
+
+            .update-button {
+                background-color: #4caf50;
+                color: white;
+                padding: 10px 20px;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-weight: 500;
+                font-size: 16px;
+                height: 42px;
+            }
+
+            .update-button:hover {
+                background-color: #388e3c;
+            }
+
+            @media (max-width: 600px) {
+                html {
+                    font-size: 50%;
+                }
+
+                body {
+                    padding: 0 2rem;
+                }
+
+                .controls-form {
+                    flex-direction: column;
+                }
+
+                .form-group {
+                    width: 100%;
+                }
+
+                .flex {
+                    flex-direction: column;
+                }
+
+                .days-left,
+                .closing-date {
+                    font-size: 1.2rem;
+                }
+
+                .progress-section {
+                    margin: 0 0.2rem; /* Smaller margins on mobile */
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>Kreenz - Supplier Emissions</h1>
+        </header>
+
+        <div class="progress-container">
+            <div class="info-bar">
+                <div class="days-left" id="daysLeft"></div>
+                <div class="closing-date">
+                    Closing Date: <strong>24 April 2025</strong>
+                </div>
+            </div>
+            <div class="progress-bar" id="progressBar">
+                <!-- Progress sections will be added here by JavaScript -->
+            </div>
+        </div>
+
+        <section class="flex">
+            <div class="box-1">
+                <h2>Questionnaire Progress</h2>
+                <div class="gauge-container">
+                    <div class="gauge-display">
+                        <svg viewBox="0 0 120 120">
+                            <circle
+                                class="gauge-bg"
+                                cx="60"
+                                cy="60"
+                                r="50"
+                            ></circle>
+                            <circle
+                                class="gauge-value"
+                                cx="60"
+                                cy="60"
+                                r="50"
+                                id="gaugeCircle"
+                            ></circle>
+                        </svg>
+                        <div class="gauge-center">
+                            <div class="gauge-text" id="percentageText">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <div class="stat-label label-all">All</div>
+                        <div class="stat-number" id="allCount">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label label-answered">Answered</div>
+                        <div class="stat-number" id="answeredCount">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label label-unanswered">
+                            Unanswered
+                        </div>
+                        <div class="stat-number" id="unansweredCount">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="box-2">
+                <div class="section-card section-1">
+                    <div class="icon">
+                        <img
+                            src="./images/Frame-15.png"
+                            alt="Organisation info img"
+                        />
+                    </div>
+                    <div class="info">
+                        <div class="section-number">Section 1</div>
+                        <div class="section-title">
+                            Organisation Information
+                        </div>
+                    </div>
+                    <div class="progress" id="progress-1">9/10</div>
+                </div>
+
+                <div class="section-card section-2">
+                    <div class="icon">
+                        <img
+                            src="./images/Frame-14.png"
+                            alt="GHG Emissions icon"
+                        />
+                    </div>
+                    <div class="info">
+                        <div class="section-number">Section 2</div>
+                        <div class="section-title">GHG Emissions</div>
+                    </div>
+                    <div class="progress" id="progress-2">21/35</div>
+                </div>
+
+                <div class="section-card section-3">
+                    <div class="icon">
+                        <img
+                            src="./images/Frame-13.png"
+                            alt="Global Reporting Disclosures icon"
+                        />
+                    </div>
+                    <div class="info">
+                        <div class="section-number">Section 3</div>
+                        <div class="section-title">
+                            Global Reporting Disclosures
+                        </div>
+                    </div>
+                    <div class="progress" id="progress-3">26/27</div>
+                </div>
+
+                <div class="section-card section-4">
+                    <div class="icon">
+                        <img
+                            src="./images/Frame-16.png"
+                            alt="Life Cycle Assessment Product icon"
+                        />
+                    </div>
+                    <div class="info">
+                        <div class="section-number">Section 4</div>
+                        <div class="section-title">
+                            Life Cycle Assessment Product
+                        </div>
+                    </div>
+                    <div class="progress" id="progress-4">10/12</div>
+                </div>
+
+                <div class="section-card section-5">
+                    <div class="icon">
+                        <img
+                            src="./images/Frame-17.png"
+                            alt="GHG Emissions Reporting Assistance icon"
+                        />
+                    </div>
+                    <div class="info">
+                        <div class="section-number">Section 5</div>
+                        <div class="section-title">
+                            GHG Emissions Reporting Assistance
+                        </div>
+                    </div>
+                    <div class="progress" id="progress-5">13/13</div>
+                </div>
+
+                <!-- Controls Panel -->
+                <div class="controls-panel">
+                    <h2 class="controls-title">Update Progress</h2>
+                    <form id="controlsForm" class="controls-form">
+                        <div class="form-group">
+                            <label for="sectionSelect">Select Section</label>
+                            <select id="sectionSelect">
+                                <option value="1">
+                                    Section 1: Organisation Information
+                                </option>
+                                <option value="2">
+                                    Section 2: GHG Emissions
+                                </option>
+                                <option value="3">
+                                    Section 3: Global Reporting Disclosures
+                                </option>
+                                <option value="4">
+                                    Section 4: Life Cycle Assessment Product
+                                </option>
+                                <option value="5">
+                                    Section 5: GHG Emissions Reporting
+                                    Assistance
+                                </option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="answeredInput2">Answered</label>
+                            <input
+                                type="number"
+                                id="answeredInput2"
+                                min="0"
+                                required
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label for="totalInput">Total Questions</label>
+                            <input
+                                type="number"
+                                id="totalInput"
+                                min="1"
+                                required
+                            />
+                        </div>
+                        <button type="submit" class="update-button">
+                            Update
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Include jsPDF & autoTable -->
+        <script src="https://js.zohostatic.com/creator/widgets/version/2.0/widgetsdk-min.js"></script>
+
+        <script>
+            function processSurveyData(apiResponse) {
+                console.log('Processing survey data:', apiResponse);
+                if (
+                    !apiResponse ||
+                    !apiResponse.data ||
+                    apiResponse.data.length === 0
+                ) {
+                    console.log('No data found in API response');
+                    return { totalQuestions: 0, answered: 0, unanswered: 0 };
+                }
+                const firstUser = apiResponse.data[0]; // First row (user)
+                console.log('First user data:', firstUser);
+
+                let totalQuestions = 0;
+                let answered = 0;
+                for (const key in firstUser) {
+                    if (key !== 'ID' && firstUser.hasOwnProperty(key)) {
+                        totalQuestions++; // Count each field as a question
+                        const value = firstUser[key];
+                        if (typeof value === 'object' && value !== null) {
+                            // Check if there's a meaningful answer
+                            if (
+                                Object.values(value).some(
+                                    (v) => v && v.trim() !== ''
+                                )
+                            ) {
+                                answered++;
+                            }
+                        }
+                    }
+                }
+
+                const result = {
+                    totalQuestions,
+                    answered,
+                    unanswered: totalQuestions - answered,
+                };
+                console.log('Processed survey data result:', result);
+                return result;
+            }
+
+            // Variables for survey data
+            let answered_quest = 0;
+            let total_quest = 0;
+            let unanswered_quest = 0;
+
+            // For debugging - initial default values
+            // In real usage, these will be replaced by API data
+            let defaultData = {
+                total: 0,
+                answered: 0,
+                unanswered: 0,
+            };
+
+            // Store the progress data
+            const sectionData = [
+                { answered: 9, total: 10 }, // Section 1
+                { answered: 21, total: 35 }, // Section 2
+                { answered: 26, total: 27 }, // Section 3
+                { answered: 10, total: 12 }, // Section 4
+                { answered: 13, total: 13 }, // Section 5
+            ];
+
+            // Update all progress displays
+            function updateProgressDisplays() {
+                for (let i = 0; i < sectionData.length; i++) {
+                    const section = sectionData[i];
+                    document.getElementById(
+                        `progress-${i + 1}`
+                    ).textContent = `${section.answered}/${section.total}`;
+                }
+            }
+
+            // Initialize section progress displays
+            document.addEventListener('DOMContentLoaded', function () {
+                // Update section progress
+                updateProgressDisplays();
+
+                // Set default values for section form
+                document.getElementById('sectionSelect').value = '1';
+                document.getElementById('answeredInput2').value =
+                    sectionData[0].answered;
+                document.getElementById('totalInput').value =
+                    sectionData[0].total;
+
+                // Handle section select change
+                document
+                    .getElementById('sectionSelect')
+                    .addEventListener('change', function () {
+                        const sectionIndex = parseInt(this.value) - 1;
+                        document.getElementById('answeredInput2').value =
+                            sectionData[sectionIndex].answered;
+                        document.getElementById('totalInput').value =
+                            sectionData[sectionIndex].total;
+                    });
+
+                // Handle form submission for section updates
+                document
+                    .getElementById('controlsForm')
+                    .addEventListener('submit', function (e) {
+                        e.preventDefault();
+
+                        const sectionIndex =
+                            parseInt(
+                                document.getElementById('sectionSelect').value
+                            ) - 1;
+                        const answered = parseInt(
+                            document.getElementById('answeredInput2').value
+                        );
+                        const total = parseInt(
+                            document.getElementById('totalInput').value
+                        );
+
+                        if (
+                            isNaN(answered) ||
+                            isNaN(total) ||
+                            answered < 0 ||
+                            total < 1
+                        ) {
+                            alert('Please enter valid numbers');
+                            return;
+                        }
+
+                        // Update the section data
+                        sectionData[sectionIndex].answered = answered;
+                        sectionData[sectionIndex].total = total;
+
+                        // Update the display
+                        updateProgressDisplays();
+                    });
+            });
+
+            // Function to update the gauge with the survey data
+            function updateGaugeWithSurveyData() {
+                console.log('Updating gauge with data:', {
+                    total: total_quest,
+                    answered: answered_quest,
+                    unanswered: unanswered_quest,
+                });
+
+                // Get elements
+                const gaugeCircle = document.getElementById('gaugeCircle');
+                const percentageText =
+                    document.getElementById('percentageText');
+                const allCountEl = document.getElementById('allCount');
+                const answeredCountEl =
+                    document.getElementById('answeredCount');
+                const unansweredCountEl =
+                    document.getElementById('unansweredCount');
+
+                // Use API data if available, otherwise fall back to default values
+                const totalQuestions = total_quest || defaultData.total;
+                const answeredQuestions =
+                    answered_quest || defaultData.answered;
+                const unansweredQuestions =
+                    unanswered_quest || defaultData.unanswered;
+
+                // Update count displays
+                allCountEl.textContent = totalQuestions;
+                answeredCountEl.textContent = answeredQuestions;
+                unansweredCountEl.textContent = unansweredQuestions;
+
+                // Calculate percentage
+                const percentage =
+                    totalQuestions > 0
+                        ? Math.round((answeredQuestions / totalQuestions) * 100)
+                        : 0;
+
+                // Update percentage text
+                percentageText.textContent = `${percentage}%`;
+
+                // Calculate gauge display values
+                const radius = 50;
+                const circumference = 2 * Math.PI * radius;
+                const displayedPortion = 0.75; // 75% of the circle
+                const maxDashArray = circumference * displayedPortion;
+
+                // Calculate filled portion based on percentage
+                const filledPortion = (percentage / 100) * maxDashArray;
+
+                // Set the stroke properties
+                gaugeCircle.style.strokeDasharray = `${filledPortion} ${circumference}`;
+                gaugeCircle.style.strokeDashoffset = 0;
+            }
+
+            // Initialize everything when the DOM is loaded
+            document.addEventListener('DOMContentLoaded', function () {
+                console.log('DOM loaded, initializing widget');
+
+                // First update with default values
+                updateGaugeWithSurveyData();
+
+                // Initialize Zoho Creator SDK
+                if (typeof ZOHO !== 'undefined' && ZOHO.CREATOR) {
+                    console.log('ZOHO SDK detected, initializing...');
+
+                    var config = {
+                        app_name: 'kreenz-supplier-emissions',
+                        report_name: 'All_Sections_GHG_Assessment_Report',
+                    };
+
+                    // Initialize ZOHO SDK first
+                    ZOHO.CREATOR.DATA.getRecords(config)
+                        .then(function (response) {
+                            console.log('API response received:', response);
+
+                            // Process the survey data
+                            const res = processSurveyData(response);
+
+                            // Update global variables
+                            answered_quest = res.answered;
+                            total_quest = res.totalQuestions;
+                            unanswered_quest = res.unanswered;
+
+                            console.log('Updated survey data variables:', {
+                                answered_quest,
+                                total_quest,
+                                unanswered_quest,
+                            });
+
+                            // Update the gauge with the new data
+                            updateGaugeWithSurveyData();
+                        })
+                        .catch(function (error) {
+                            console.error(
+                                'Error fetching data from ZOHO API:',
+                                error
+                            );
+                        });
+                } else {
+                    console.warn('ZOHO SDK not available, using default data');
+                }
+
+                // Set up the days left counter
+                const closingDate = new Date(2025, 3, 24); // April 24, 2025
+                const today = new Date();
+                const timeDiff = closingDate.getTime() - today.getTime();
+                const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+                // Update days left text
+                document.getElementById('daysLeft').textContent =
+                    daysLeft + ' days left';
+
+                // Progress bar setup
+                const progressBar = document.getElementById('progressBar');
+                const totalSections = 55;
+                const totalProjectDays = 90;
+                const daysPassed = totalProjectDays - daysLeft;
+                const completedSections = Math.floor(
+                    (daysPassed / totalProjectDays) * totalSections
+                );
+
+                // Create progress bar sections
+                for (let i = 0; i < totalSections; i++) {
+                    const section = document.createElement('div');
+                    section.className =
+                        'progress-section ' +
+                        (i < completedSections ? 'complete' : 'incomplete');
+                    progressBar.appendChild(section);
+                }
+            });
+        </script>
+    </body>
+</html>

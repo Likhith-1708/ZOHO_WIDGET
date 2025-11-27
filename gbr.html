@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Green Positive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-green: #199852;
+      --light-green: #e5f7eb;
+      --border-green: #c4e5c9;
+      --bg-color: #edf2f7;
+      --card-bg: #fff;
+      --text-color-dark: #2d3748;
+      --text-color-light: #718096;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 10px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--bg-color);
+      color: var(--text-color-dark);
+      margin: 0;
+      padding: 2.5rem 2rem;
+      line-height: 1.6;
+    }
+
+    .main {
+      max-width: 1300px;
+      margin: auto;
+      display: grid;
+      gap: 2.5rem;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .header-left .org-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--primary-green);
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .header-left .org-subinfo {
+      font-size: 1rem;
+      margin-top: 0.5rem;
+      color: var(--text-color-light);
+    }
+
+    .header-right {
+      background: var(--light-green);
+      border-radius: 16px;
+      padding: 1.8rem 2rem;
+      font-size: 1rem;
+      line-height: 1.6;
+      min-width: 300px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-right b {
+      color: var(--primary-green);
+      font-weight: 700;
+    }
+
+    .header-right a {
+      color: var(--primary-green);
+      text-decoration: none;
+      font-weight: 600;
+      font-style: italic;
+      border-bottom: 1px solid var(--primary-green);
+      transition: color 0.2s ease, border-bottom 0.2s ease;
+    }
+
+    .header-right a:hover {
+      color: #147a42;
+      border-bottom-color: #147a42;
+    }
+
+    .cards-container {
+      display: grid;
+      gap: 2rem;
+    }
+
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      border: 1px solid #e2e8f0;
+      transition: all 0.3s ease-in-out;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-5px);
+    }
+
+    .card.green {
+      color: var(--primary-green);
+    }
+
+    .card .icon {
+      font-size: 3.2rem;
+      margin-bottom: 0.75rem;
+      line-height: 1;
+      color: var(--primary-green);
+    }
+    
+    .card.medal .icon {
+        color: #ffc107;
+    }
+
+    .card .icon b {
+      font-size: 1.8rem;
+    }
+
+    .card-label {
+      font-weight: 500;
+      text-align: center;
+      color: var(--text-color-dark);
+      font-size: 1.1rem;
+      margin-top: 0.5rem;
+    }
+
+    #renewableEnergyCard, #certificateCard {
+        padding: 1.5rem;
+    }
+
+    #renewableEnergyPie {
+      max-width: 250px;
+      max-height: 250px;
+      margin: 0.5rem auto 0;
+      display: block;
+    }
+    
+    /* UNCHANGED CERTIFICATE STYLES FROM ORIGINAL CODE */
+    #certificate-wrapper { font-family: 'Times New Roman', serif; }
+    #certificate-wrapper > div {
+      background: white;
+      border: 8px solid #41c04e;
+      padding: 36px 60px 24px 60px;
+      max-width: 1000px;
+      margin: 0 auto;
+      box-shadow: 0 0 14px 1px #d1e4d7aa;
+    }
+    #certificate-wrapper .certificate-header {
+      text-align: center; border-bottom: 2px solid #41c04e; padding-bottom: 8px; margin-bottom: 24px;
+    }
+    #certificate-wrapper .certificate-header img {
+      max-height: 40px; margin-bottom: 8px;
+    }
+    #certificate-wrapper .certificate-header div {
+      font-size: 2rem; font-weight: bold; color: #41c04e; margin-top: 12px; margin-bottom: 8px;
+    }
+    #certificate-wrapper .certificate-body {
+      text-align: center; margin-top: 20px; margin-bottom: 8px; font-size: 1.1rem;
+    }
+    #certificate-wrapper .certificate-body #certCompanyName {
+      font-size: 1.6rem; font-weight: bold; margin: 22px 0 8px 0;
+    }
+    #certificate-wrapper .certificate-body div:nth-child(4) {
+      margin-top: 12px; font-weight: 700;
+    }
+    #certificate-wrapper .certificate-info {
+      text-align: center; font-size: 1.05rem; margin: 10px 0;
+    }
+    #certificate-wrapper .certificate-info strong {
+      font-weight: 900; font-size: 1.18rem; letter-spacing: 1px;
+    }
+    #certificate-wrapper .certificate-dates {
+      text-align: center; font-size: 1.05rem; margin: 10px 0;
+    }
+    #certificate-wrapper .certificate-dates strong {
+      font-weight: 700;
+    }
+    #certificate-wrapper .certificate-footer {
+      display: flex; justify-content: space-between; margin-top: 38px; align-items: flex-end; /* Changed to flex-end for bottom alignment */
+      gap: 20px; /* Added gap for spacing */
+    }
+    #certificate-wrapper .signature-block {
+      display: flex; flex-direction: column; align-items: center;
+      flex: 1; /* Allow signature block to take available space */
+      text-align: center; /* Center its text */
+      min-width: 250px; /* Ensure minimum width to prevent squishing */
+    }
+    #certificate-wrapper .signature-block img {
+      width: 150px; height: 150px; object-fit: contain; margin-bottom: 12px;
+    }
+    #certificate-wrapper .signature-block div:nth-child(2) {
+      font-weight: bold; margin: 0; line-height: 1.2;
+    }
+    #certificate-wrapper .signature-block div:nth-child(3) {
+      font-size: 1rem; margin: 0; line-height: 1.2;
+    }
+    #certificate-wrapper .qr-section {
+      display: flex; flex-direction: column; align-items: center;
+      flex: 1; /* Allow QR section to take available space */
+      text-align: center; /* Center its text */
+      min-width: 150px; /* Ensure minimum width for QR */
+    }
+    #certificate-wrapper .qr-section #actual-qr {
+      margin-bottom: 6px;
+    }
+    #certificate-wrapper .qr-section div:nth-child(2) {
+      font-size: 14px; font-weight: 600; color: #333; white-space: nowrap; margin-top: 6px;
+    }
+    #certificate-wrapper #downloadPngBtn {
+      background:#4caf50; color:#fff; border:none; border-radius:6px; font-weight:700; padding: 12px 24px; margin: 24px auto 0; display: block; width: 220px; cursor: pointer;
+    }
+    
+    /* Modal and Responsive styles are unchanged from the previous version for consistency */
+    #modal { display: none; position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; z-index: 1001; }
+    #modal img { max-width: 90vw; max-height: 80vh; border-radius: 12px; border: 5px solid #fff; box-shadow: 0 0 18px #0007; }
+    #modal.active { display: flex; }
+    #modal-close { position: absolute; right: 5vw; top: 5vh; color: #fff; font-size: 2rem; cursor: pointer; font-weight: bold; user-select: none; }
+    .modal-download-btn {
+        background:#007bff; color:#fff; border:none; border-radius:6px; font-weight:700; padding: 10px 20px; margin-top: 20px; cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+    .modal-download-btn:hover {
+        background:#0056b3;
+    }
+
+    @media (max-width: 768px) {
+        body { padding: 1.5rem; }
+        .header { flex-direction: column; align-items: center; text-align: center; }
+        .header-right { margin-top: 1.5rem; min-width: unset; width: 100%; padding: 1.5rem; }
+        .header-left .org-name { font-size: 2.2rem; }
+        .cards-row { grid-template-columns: 1fr; gap: 1.5rem; }
+        .card { padding: 1.5rem 1rem; }
+        .card .icon { font-size: 2.5rem; }
+        .card .icon b { font-size: 1.3rem; }
+        #renewableEnergyCard .card-label { margin-top: 1rem; }
+        #renewableEnergyPie { max-width: 150px; max-height: 150px; }
+        .certificate-footer { flex-direction: column; align-items: center; gap: 2rem; }
+        #certificate-wrapper > div { padding: 24px 30px 18px 30px; }
+        #certificate-wrapper .certificate-header div { font-size: 1.6rem; }
+        #certificate-wrapper .certificate-body #certCompanyName { font-size: 1.3rem; }
+        #certificate-wrapper .certificate-footer { flex-direction: column; align-items: center; }
+    }
+    @media (max-width: 480px) {
+        .header-left .org-name { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="main">
+    <div class="header">
+      <div class="header-left">
+        <div class="org-name" id="orgName">Loading...</div>
+        <div class="org-subinfo" id="orgCityCountry">...</div>
+        <div class="org-subinfo" id="orgIndustry">...</div>
+      </div>
+      <div class="header-right">
+        <div><b>Scope:</b> Green Positive Building</div>
+        <div><b>Reporting Year:</b> <span id="currentYear">-</span></div>
+        <div><b>Address:</b> <span id="fullAddress">-</span></div>
+        <div><a href="https://greenpositive.in/registry" target="_blank">Green Positive Registry</a></div>
+      </div>
+    </div>
+
+    <div class="cards-container">
+      <div class="cards-row">
+        <div class="card medal" id="medalBtn">
+          <div class="icon">🏅</div>
+          <div class="card-label">Show the Medal</div>
+        </div>
+        <div class="card green" id="electricityCard">
+          <div class="icon"><span id="electricityVal">--</span> <b>MWh</b></div>
+          <div class="card-label">Electricity Consumption</div>
+        </div>
+        <div class="card green" id="co2Card">
+          <div class="icon"><span id="tco2Val">--</span> <b>tCO2e</b></div>
+          <div class="card-label">Scope 2 Emissions – Market Based</div>
+        </div>
+      </div>
+
+      <div class="cards-row">
+        <div class="card" id="renewableEnergyCard">
+          <canvas id="renewableEnergyPie" style="max-width: 250px; max-height: 250px;"></canvas>
+          <div class="card-label" style="margin-top: 1rem;">Renewable Energy Mix (%)</div>
+        </div>
+        <div class="card" id="certificateCard">
+          <div class="icon" style="color: var(--primary-green);">📄</div>
+          <div class="card-label">Show the Certificate</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="certificateContainer" style="margin-top: 2rem;"></div>
+  </div>
+
+  <div id="modal">
+    <span id="modal-close">&times;</span>
+    <div style="display: flex; flex-direction: column; align-items: center;">
+        <img id="modal-img" src="" alt="Preview" />
+        <button id="modalDownloadBtn" class="modal-download-btn" style="display:none;">Download Image</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://js.zohostatic.com/creator/widgets/version/1.0/widgetsdk-min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    let medalUrl = 'https://deepwoods.in/wp-content/uploads/2025/09/Green-Positive-Building-Logo-1.png'; // Ensure this is a direct image URL
+
+    function showModal(imgUrl, showDownload = false, fileName = 'image.png') {
+      if (!imgUrl) {
+        alert('No file available');
+        return;
+      }
+      const modal = document.getElementById('modal');
+      const modalImg = document.getElementById('modal-img');
+      const modalDownloadBtn = document.getElementById('modalDownloadBtn');
+
+      modalImg.src = imgUrl;
+      modal.classList.add('active');
+
+      if (showDownload) {
+        modalDownloadBtn.style.display = 'block';
+        modalDownloadBtn.onclick = () => {
+          // Create a temporary link element to trigger download
+          const link = document.createElement('a');
+          link.href = imgUrl;
+          link.download = fileName; // Set the desired file name
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        };
+      } else {
+        modalDownloadBtn.style.display = 'none';
+        modalDownloadBtn.onclick = null;
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('modal');
+      modal.classList.remove('active');
+      document.getElementById('modal-img').src = '';
+      document.getElementById('modalDownloadBtn').style.display = 'none';
+      document.getElementById('modalDownloadBtn').onclick = null;
+    }
+
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('medalBtn').addEventListener('click', () => showModal(medalUrl, true, 'Green_Positive_Medal.png'));
+    
+    document.getElementById('certificateCard').addEventListener('click', () => {
+      renderCertificate();
+    });
+
+    // Show current calendar year on load
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    async function renderCertificate() {
+      const certContainer = document.getElementById('certificateContainer');
+      certContainer.innerHTML = `
+        <div id="certificate-wrapper" role="region" aria-label="Certificate Content" style="font-family: 'Times New Roman', serif;">
+          <div id="certificate-content-target" style=" /* Added an ID to target for html2canvas */
+            background: white;
+            border: 8px solid #41c04e;
+            padding: 36px 60px 24px 60px;
+            max-width: 1000px;
+            margin: 0 auto;
+            box-shadow: 0 0 14px 1px #d1e4d7aa;
+          ">
+            <div style="text-align: center; border-bottom: 2px solid #41c04e; padding-bottom: 8px; margin-bottom: 24px;">
+              <img src="data:image/png;base64,PLACEHOLDER_FOR_LOGO_BASE64_STRING" alt="Certification Logo" crossorigin="anonymous" style="max-height: 40px; margin-bottom: 8px;" />
+              <div style="font-size: 2rem; font-weight: bold; color: #41c04e; margin-top: 12px; margin-bottom: 8px;">Green Building Certification</div>
+            </div>
+            <div style="text-align: center; margin-top: 20px; margin-bottom: 8px; font-size: 1.1rem;">
+              This is to certify that
+              <div id="certCompanyName" style="font-size: 1.6rem; font-weight: bold; margin: 22px 0 8px 0;">Loading...</div>
+              has successfully met the standards for sustainable and eco-friendly building practices and is hereby awarded the
+              <div style="margin-top: 12px; font-weight: 700;">Green Positive Certification</div>
+            </div>
+            <div style="text-align: center; font-size: 1.05rem; margin: 10px 0;">
+              Certificate ID: <strong id="certId" style="font-weight: 900; font-size: 1.18rem; letter-spacing: 1px;">...</strong>
+            </div>
+            <div style="text-align: center; font-size: 1.05rem; margin: 10px 0;">
+              Issue Date: <strong id="issueDate" style="font-weight: 700;">...</strong> | Valid Until: <strong id="validUntil" style="font-weight: 700;">...</strong>
+            </div>
+            <div class="certificate-footer" style="display: flex; justify-content: space-between; margin-top: 38px; align-items: flex-end; gap: 20px;">
+              <div class="signature-block" style="display: flex; flex-direction: column; align-items: center; flex: 1; text-align: center; min-width: 250px;">
+                <img src="data:image/png;base64,PLACEHOLDER_FOR_STAMP_BASE64_STRING" alt="Green Positive Stamp" id="stampImage" style="width: 150px; height: 150px; object-fit: contain; margin-bottom: 12px;" crossorigin="anonymous" />
+                <div style="font-weight: bold; margin: 0; line-height: 1.2;">Deepwoods Green Initiatives Pvt. Ltd.</div>
+                <div style="font-size: 1rem; margin: 0; line-height: 1.2;">Certification Authority</div>
+              </div>
+              <div class="qr-section" style="display: flex; flex-direction: column; align-items: center; flex: 1; text-align: center; min-width: 150px;">
+                <div id="actual-qr"></div>
+                <div style="font-size: 14px; font-weight: 600; color: #333; white-space: nowrap; margin-top: 6px;">Scan this QR</div>
+              </div>
+            </div>
+            </div>
+          <button id="downloadPngBtn" style="background:#4caf50; color:#fff; border:none; border-radius:6px; font-weight:700; padding: 12px 24px; margin: 24px auto 0; display: block; width: 220px; cursor: pointer;">Download Certificate as Image</button>
+        </div>
+      `;
+
+      try {
+        const response = await ZOHO.CREATOR.API.getAllRecords({
+          reportName: "All_Profiles",
+          page: 1,
+          pageSize: 1,
+          sort_by: "Added_User",
+          sort_order: "desc"
+        });
+
+        if (response.data && response.data.length > 0) {
+          const data = response.data[0];
+          document.getElementById('certCompanyName').textContent = data.legal_name || "N/A";
+
+          const recordId = data.ID || "";
+          document.getElementById('certId').textContent = "GP-" + recordId.slice(-5);
+
+          const now = new Date();
+          document.getElementById('issueDate').textContent = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+          const validUntil = new Date(now);
+          validUntil.setFullYear(validUntil.getFullYear() + 1);
+          document.getElementById('validUntil').textContent = validUntil.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+          const certUrl = `https://orangered-yak-976993.hostingersite.com/users/${recordId.slice(-4)}`;
+
+          const qrDiv = document.getElementById('actual-qr');
+          qrDiv.innerHTML = "";
+          new QRCode(qrDiv, {
+            text: certUrl,
+            width: 90,
+            height: 90,
+            colorDark: "#333",
+            colorLight: "#fff",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+
+        } else {
+          document.getElementById('certCompanyName').textContent = "No data available";
+        }
+      } catch (err) {
+        console.error('Error fetching profile for certificate:', err);
+      }
+
+      // Download Image
+      document.getElementById('downloadPngBtn').onclick = () => {
+        const certElem = document.getElementById('certificate-content-target'); // Target the inner div specifically
+        if (certElem) {
+          html2canvas(certElem, { scale: 2 }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'Green_Positive_Certificate.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+          }).catch(e => alert('Failed to generate image: ' + e));
+        } else {
+          alert('Certificate content not found for download.');
+        }
+      };
+    }
+
+    // Fetch dashboard data and update UI
+    ZOHO.CREATOR.init().then(() => {
+      ZOHO.CREATOR.API.getAllRecords({
+        reportName: "All_Profiles",
+        page: 1,
+        pageSize: 1,
+        sort_by: "Added_User",
+        sort_order: "desc"
+      }).then(res => {
+        if (res.data && res.data.length > 0) {
+          const org = res.data[0];
+          document.getElementById('orgName').textContent = org.legal_name || 'Unknown';
+          document.getElementById('orgCityCountry').textContent = [org.Address?.district_city, org.Address?.country].filter(Boolean).join(' - ') || '-';
+          document.getElementById('orgIndustry').textContent = org.industry || '-';
+          document.getElementById('fullAddress').textContent = [
+            org.Address?.address_line_1,
+            org.Address?.address_line_2,
+            org.Address?.district_city,
+            org.Address?.state_province,
+            org.Address?.postal_Code,
+            org.Address?.country
+          ].filter(Boolean).join(', ') || '-';
+
+          // Electricity consumption converted from kWh to MWh (with one decimal place)
+          const totalKwh = Number(org.Total_Electricity_Consumption_kWh) || 0;
+          const totalMWh = (totalKwh / 1000).toFixed(1);
+          document.getElementById('electricityVal').textContent = totalMWh;
+
+          // CO2 emissions
+          document.getElementById('tco2Val').textContent = org.Scope_2_Emissions_Market_Based || 0;
+
+          // Reporting year (Financial or Calendar year)
+          const yearType = (org.Year_Type || '').toUpperCase();
+          const yearVal = org.Year_field || '';
+          if (yearType === 'FINANCIAL') {
+            document.getElementById('currentYear').textContent = `FY ${yearVal}`;
+          } else if (yearType === 'CALENDAR') {
+            document.getElementById('currentYear').textContent = `CY ${yearVal}`;
+          } else {
+            document.getElementById('currentYear').textContent = yearVal;
+          }
+
+          // Renewable energy pie chart
+          const renewableShare = Number(org.Current_share_of_renewable_energy) || 0;
+          const nonRenewableShare = 100 - renewableShare;
+
+          const ctx = document.getElementById('renewableEnergyPie').getContext('2d');
+          if (window.renewableChart) window.renewableChart.destroy();
+          window.renewableChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+              labels: ['Renewable Energy', 'Other Energy'],
+              datasets: [{
+                data: [renewableShare, nonRenewableShare],
+                backgroundColor: ['#41c04e', '#dcdcdc'],
+                hoverOffset: 10,
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    font: {
+                      size: 14
+                    },
+                    padding: 20
+                  }
+                },
+                tooltip: {
+                  callbacks: {
+                    label: function(context) {
+                      let label = context.label || '';
+                      if (label) {
+                        label += ': ';
+                      }
+                      if (context.parsed !== null) {
+                        label += context.parsed + '%';
+                      }
+                      return label;
+                    }
+                  },
+                  bodyFont: {
+                    size: 14
+                  },
+                  padding: 10
+                }
+              }
+            }
+          });
+        }
+      }).catch(console.error);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Green Positive Certificate - Final Fonts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: "Baskerville Old Face";
+      src: local("Baskerville Old Face"), local("BaskervilleOldFace");
+      font-weight: normal;
+      font-style: normal;
+    }
+    body {
+      background: #fff;
+      margin: 0;
+      font-family: "Montserrat", Arial, sans-serif;
+    }
+    .certificate-a4 {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto;
+      position: relative;
+      background: #fff;
+      box-sizing: border-box;
+    }
+    .cert-head-img {
+      width: 100%;
+      display: block;
+      margin: 0;
+      margin-bottom: 22px; /* Add gap below header */
+    }
+    .central-title {
+      text-align: center;
+      font-family: "Baskerville Old Face", Baskerville, "Times New Roman", serif;
+      font-size: 21pt;
+      font-weight: bold;
+      letter-spacing: 0.02em;
+      margin: 10px 0 10px 0;
+      color: #232323;
+    }
+    .cert-body-img {
+      width: 100%;
+      display: block;
+      margin: 0;
+    }
+    .footer-row {
+      position: absolute;
+      left: 0;
+      bottom: 18mm;
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0;
+      box-sizing: border-box;
+      height: 38mm;
+      font-family: "Montserrat", Arial, sans-serif;
+    }
+    .footer-block-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      min-width: 90mm;
+      margin-left: 10mm;
+    }
+    .footer-signature {
+      width: 38mm;
+      margin-bottom: 2px;
+    }
+    .footer-title {
+      font-size: 13pt;
+      margin-bottom: 18px;
+      color: #232323;
+      font-weight: normal;
+      font-family: "Baskerville Old Face", Baskerville ,"Times New Roman", sans-serif;
+    }
+    .footer-certs-stack {
+      display: flex;
+      flex-direction: column;
+      font-size: 10.2pt;
+      color: #232323;
+      gap: 6px;
+      font-family: "Montserrat", Arial, sans-serif;
+    }
+    .footer-certs-stack b {
+      font-weight: 700;
+    }
+    .footer-block-right {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 12px;
+      min-width: 90mm;
+      margin-right: 48mm;
+      justify-content: flex-end;
+      font-family: "Montserrat", Arial, sans-serif;
+    }
+    .footer-website {
+      font-size: 11pt;
+      font-weight: bold;
+      color: #232323;
+      font-family: "Montserrat", Arial, sans-serif;
+      letter-spacing: 0.01em;
+      margin-right: 8px;
+    }
+    .footer-seal,
+    .footer-qr {
+      width: 29mm;
+      height: 29mm;
+      object-fit: contain;
+      display: inline-block;
+      vertical-align: bottom;
+      margin-bottom: 0;
+    }
+    .btn-container {
+      text-align: center;
+      margin-top: 16px;
+      font-family: "Montserrat", Arial, sans-serif;
+    }
+    button {
+      padding: 10px 28px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 0 12px;
+      font-family: "Montserrat", Arial, sans-serif;
+    }
+    button:hover {
+      background: #388E3C;
+    }
+  </style>
+</head>
+<body>
+  <div class="certificate-a4" id="certificate-wrapper">
+    <img class="cert-head-img" src="https://deepwoods.in/wp-content/uploads/2025/09/top-1.png" crossorigin="anonymous" alt="Header">
+    <div class="central-title">FEATHERLITE OFFICE SYSTEMS PVT LTD</div>
+    <img class="cert-body-img" src="https://deepwoods.in/wp-content/uploads/2025/09/middle.png" crossorigin="anonymous" alt="Body">
+
+    <div class="footer-row">
+      <div class="footer-block-left">
+        <img class="footer-signature" src="https://deepwoods.in/wp-content/uploads/2025/09/Anbu-Sign.png" crossorigin="anonymous" alt="Signature">
+        <div class="footer-title">
+          Anbunathan K<br>Director – Green Positive
+        </div>
+        <div class="footer-certs-stack">
+          <span>Certificate ID: <b>09202500001</b></span>
+          <span>Valid Until: <b>SEPTEMBER 2026</b></span>
+        </div>
+      </div>
+      <div class="footer-block-right">
+        <span class="footer-website">www.greenpositive.org</span>
+        <img class="footer-seal" src="https://deepwoods.in/wp-content/uploads/2025/09/Green-Positive-Building-_-Seal.png" crossorigin="anonymous" alt="Seal">
+        <img class="footer-qr" src="https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=https://greenpositive.org/users/0001" alt="QR Code">
+      </div>
+    </div>
+  </div>
+  <div class="btn-container">
+    <button id="download-png">Download PNG</button>
+    <button id="download-pdf">Download PDF</button>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const certificate = document.getElementById('certificate-wrapper');
+    document.getElementById('download-png').addEventListener('click', () => {
+      html2canvas(certificate, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: '#fff',
+      }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'certificate.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    });
+    document.getElementById('download-pdf').addEventListener('click', () => {
+      html2canvas(certificate, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: '#fff',
+      }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          unit: 'mm',
+          format: 'a4',
+          orientation: 'portrait',
+        });
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const imgProps = pdf.getImageProperties(imgData);
+        const imgWidth = pdfWidth;
+        const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+        pdf.save('certificate.pdf');
+      });
+    });
+  </script>
+</body>
+</html>

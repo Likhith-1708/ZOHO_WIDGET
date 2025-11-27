@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GHG Emissions Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://js.zohostatic.com/creator/widgets/version/2.0/widgetsdk-min.js"></script>
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --danger: #ef4444;
+      --success: #10b981;
+      --gray: #6b7280;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background: #f8fafc;
+    }
+    .controls {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    select, input {
+      padding: 0.5rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.375rem;
+      width: 100%;
+    }
+    button {
+      background: var(--primary);
+      color: white;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    #loading {
+      display: none;
+      padding: 2rem;
+      text-align: center;
+      color: var(--gray);
+    }
+    .chart-container {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      border-radius: 0.5rem;
+    }
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th {
+      background: #f8fafc;
+    }
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .card-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+    .card-label {
+      color: var(--gray);
+      margin-bottom: 0.5rem;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <div>
+      <label>Year Type:
+        <select id="yearType" onchange="handleYearTypeChange()">
+          <option value="calendar">Calendar Year</option>
+          <option value="financial">Financial Year</option>
+        </select>
+      </label>
+    </div>
+    <div>
+      <label>Report Type:
+        <select id="reportType" onchange="handleReportTypeChange()">
+          <option value="yearly">Yearly</option>
+          <option value="monthly">Monthly</option>
+          <option value="custom">Custom Range</option>
+        </select>
+      </label>
+    </div>
+    <div id="yearInput">
+      <label>Year:
+        <select id="yearSelect"></select>
+      </label>
+    </div>
+    <div id="monthInput" class="hidden">
+      <label>Month:
+        <select id="monthSelect">
+          <option value="01">January</option>
+          <option value="02">February</option>
+          <option value="03">March</option>
+          <option value="04">April</option>
+          <option value="05">May</option>
+          <option value="06">June</option>
+          <option value="07">July</option>
+          <option value="08">August</option>
+          <option value="09">September</option>
+          <option value="10">October</option>
+          <option value="11">November</option>
+          <option value="12">December</option>
+        </select>
+      </label>
+    </div>
+    <div id="customInput" class="hidden">
+      <label>From:
+        <input type="date" id="startDate">
+      </label>
+    </div>
+    <div id="customInputTo" class="hidden">
+      <label>To:
+        <input type="date" id="endDate">
+      </label>
+    </div>
+    <button onclick="generateReport()">Generate Report</button>
+  </div>
+
+  <div id="loading">Loading emissions data...</div>
+
+  <div class="summary-cards" id="summaryCards" style="display:none;">
+    <div class="card">
+      <div class="card-label">Total Scope 1 Emissions</div>
+      <div class="card-value" id="scope1Total">0</div>
+      <div>t CO₂e</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total Scope 2 Emissions</div>
+      <div class="card-value" id="scope2Total">0</div>
+      <div>t CO₂e</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total Scope 3 Emissions</div>
+      <div class="card-value" id="scope3Total">0</div>
+      <div>t CO₂e</div>
+    </div>
+  </div>
+
+  <div class="chart-container" id="chartContainer" style="display:none;">
+    <h3>Emissions Trend</h3>
+    <canvas id="emissionsChart"></canvas>
+  </div>
+
+  <div class="chart-container" id="tableContainer" style="display:none;">
+    <h3>Emissions Data</h3>
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>Organization</th>
+          <th>Reporting Year</th>
+          <th>Scope 1</th>
+          <th>Scope 2</th>
+          <th>Scope 3</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+<script>
+// Configuration
+const zohoConfig = {
+  app_name: 'copy-of-kreenz-supplier-emissions',
+  report_name: 'Section_1_Data_Table'
+};
+
+let chartInstance = null;
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+  initializeYearOptions();
+  handleReportTypeChange(); // Initialize visibility
+  generateReport(); // Load data immediately
+});
+
+function initializeYearOptions() {
+  const currentYear = new Date().getFullYear();
+  const yearSelect = document.getElementById('yearSelect');
+  yearSelect.innerHTML = '';
+  
+  // Add years from 2019 to current year + 2
+  for(let year = 2019; year <= currentYear + 2; year++) {
+    const option = document.createElement('option');
+    option.value = year;
+    option.textContent = year;
+    if(year === currentYear) option.selected = true;
+    yearSelect.appendChild(option);
+  }
+  console.log('Year options initialized');
+}
+
+function handleYearTypeChange() {
+  console.log('Year type changed');
+  initializeYearOptions();
+}
+
+function handleReportTypeChange() {
+  const reportType = document.getElementById('reportType').value;
+  console.log('Report type changed to:', reportType);
+  
+  // Hide all optional inputs first
+  document.getElementById('monthInput').classList.add('hidden');
+  document.getElementById('customInput').classList.add('hidden');
+  document.getElementById('customInputTo').classList.add('hidden');
+  
+  // Show relevant inputs based on report type
+  if(reportType === 'monthly') {
+    document.getElementById('monthInput').classList.remove('hidden');
+  } else if(reportType === 'custom') {
+    document.getElementById('customInput').classList.remove('hidden');
+    document.getElementById('customInputTo').classList.remove('hidden');
+  }
+}
+
+function showLoading(show) {
+  document.getElementById('loading').style.display = show ? 'block' : 'none';
+  document.getElementById('summaryCards').style.display = show ? 'none' : 'block';
+  document.getElementById('chartContainer').style.display = show ? 'none' : 'block';
+  document.getElementById('tableContainer').style.display = show ? 'none' : 'block';
+}
+
+function buildFilterCriteria() {
+  const reportType = document.getElementById('reportType').value;
+  const yearType = document.getElementById('yearType').value;
+  const selectedYear = document.getElementById('yearSelect').value;
+  
+  let criteria = '';
+  
+  if(reportType === 'yearly') {
+    // Filter by year only
+    criteria = `Reporting_Year == "${selectedYear}"`;
+  } else if(reportType === 'monthly') {
+    // Filter by year and month
+    const selectedMonth = document.getElementById('monthSelect').value;
+    criteria = `Reporting_Year == "${selectedYear}"`;
+    // Note: If you have a month field, add it here
+    // criteria += ` && Month_Field == "${selectedMonth}"`;
+  } else if(reportType === 'custom') {
+    // Filter by date range
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    
+    if(startDate && endDate) {
+      // If you have a date field for filtering
+      // criteria = `Date_Field >= "${startDate}" && Date_Field <= "${endDate}"`;
+      criteria = `Reporting_Year == "${selectedYear}"`; // Fallback to year
+    } else {
+      criteria = `Reporting_Year == "${selectedYear}"`;
+    }
+  }
+  
+  console.log('Filter criteria:', criteria);
+  return criteria;
+}
+
+async function generateReport() {
+  try {
+    console.log('Starting report generation...');
+    showLoading(true);
+    
+    const criteria = buildFilterCriteria();
+    const data = await fetchZohoData(criteria);
+    console.log('Fetched data:', data);
+    
+    if(!data || data.length === 0) {
+      alert('No data found for selected criteria');
+      showLoading(false);
+      return;
+    }
+    
+    renderSummaryCards(data);
+    renderChart(data);
+    renderTable(data);
+    
+  } catch(error) {
+    console.error('Report generation failed:', error);
+    alert('Error generating report: ' + error.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function fetchZohoData(criteria) {
+  return new Promise((resolve, reject) => {
+    if (!window.ZOHO || !window.ZOHO.CREATOR) {
+      reject(new Error('Zoho Creator SDK not loaded'));
+      return;
+    }
+    
+    console.log('Fetching data with criteria:', criteria);
+    
+    ZOHO.CREATOR.DATA.getRecords({
+      app_name: zohoConfig.app_name,
+      report_name: zohoConfig.report_name,
+      criteria: criteria,
+      page: 1,
+      pageSize: 200
+    }).then(function(response) {
+      console.log('API Response:', response);
+      
+      if(response.data && response.data.length > 0) {
+        const processedData = response.data.map(record => ({
+          organization: record.Organisation_Name || 'N/A',
+          year: record.Reporting_Year || '',
+          scope1: parseFloat(record.Total_Scope_1_Emissions) || 0,
+          scope2Location: parseFloat(record.Total_Scope_2_emissions_Location_Based) || 0,
+          scope2Market: parseFloat(record.Total_Scope_2_emissions_Market_Based) || 0,
+          scope3Array: record.GHG_Scope_3_emissions_tCO2e || [],
+          get scope2() {
+            return this.scope2Location + this.scope2Market;
+          },
+          get scope3() {
+            if(!Array.isArray(this.scope3Array)) return 0;
+            return this.scope3Array.reduce((sum, item) => {
+              return sum + (parseFloat(item.Emissions_in_the_reporting_year) || 0);
+            }, 0);
+          },
+          get total() {
+            return this.scope1 + this.scope2 + this.scope3;
+          }
+        }));
+        
+        resolve(processedData);
+      } else {
+        resolve([]);
+      }
+    }).catch(function(error) {
+      console.error('Zoho API Error:', error);
+      reject(error);
+    });
+  });
+}
+
+function renderSummaryCards(data) {
+  const totals = data.reduce((acc, record) => ({
+    scope1: acc.scope1 + record.scope1,
+    scope2: acc.scope2 + record.scope2,
+    scope3: acc.scope3 + record.scope3
+  }), { scope1: 0, scope2: 0, scope3: 0 });
+  
+  document.getElementById('scope1Total').textContent = totals.scope1.toLocaleString();
+  document.getElementById('scope2Total').textContent = totals.scope2.toLocaleString();
+  document.getElementById('scope3Total').textContent = totals.scope3.toLocaleString();
+}
+
+function renderChart(data) {
+  const ctx = document.getElementById('emissionsChart').getContext('2d');
+  
+  if(chartInstance) {
+    chartInstance.destroy();
+  }
+  
+  const labels = data.map(d => d.organization);
+  
+  chartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Scope 1',
+          data: data.map(d => d.scope1),
+          backgroundColor: '#10b981'
+        },
+        {
+          label: 'Scope 2',
+          data: data.map(d => d.scope2),
+          backgroundColor: '#3b82f6'
+        },
+        {
+          label: 'Scope 3',
+          data: data.map(d => d.scope3),
+          backgroundColor: '#ef4444'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { stacked: true },
+        y: { 
+          stacked: true,
+          title: {
+            display: true,
+            text: 'Emissions (t CO₂e)'
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderTable(data) {
+  const tbody = document.querySelector('#dataTable tbody');
+  tbody.innerHTML = '';
+  
+  data.forEach(record => {
+    const row = tbody.insertRow();
+    row.innerHTML = `
+      <td>${record.organization}</td>
+      <td>${record.year}</td>
+      <td>${record.scope1.toLocaleString()}</td>
+      <td>${record.scope2.toLocaleString()}</td>
+      <td>${record.scope3.toLocaleString()}</td>
+      <td><strong>${record.total.toLocaleString()}</strong></td>
+    `;
+  });
+}
+</script>
+</body>
+</html>

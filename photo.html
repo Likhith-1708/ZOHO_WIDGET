@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Organization Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
+  <script src="https://js.zohostatic.com/creator/widgets/version/1.0/widgetsdk-min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 0;
+      color: #21272b;
+    }
+    .profile-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 2px 14px rgba(44,62,80,0.06);
+      max-width: 600px;
+      margin: 2rem auto 0 auto;
+      padding: 2rem 2.2rem 2rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+    .company-logo-img {
+      max-width: 150px;
+      max-height: 85px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #fcfcfc;
+      box-shadow: 0 1px 5px rgba(44,62,80,0.04);
+      display: block;
+      margin-bottom: 1.1rem;
+    }
+    .profile-fields {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem 1.3rem;
+    }
+    .profile-row {
+      font-size: 1rem;
+      margin-bottom: 0.13rem;
+    }
+    .profile-label {
+      font-weight: 600;
+      color: #116944;
+      margin-right: 0.25rem;
+    }
+    .profile-value {
+      color: #22313a;
+    }
+    @media (max-width: 700px) {
+      .profile-fields { grid-template-columns: 1fr; }
+      .profile-card { max-width: 98vw; padding: 1.5rem 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-card">
+    <img id="companyLogo" class="company-logo-img" alt="Company Logo" />
+    <div class="profile-fields" id="profileFields">
+      <!-- JS fills fields here -->
+    </div>
+  </div>
+  <script>
+    async function loadProfile() {
+      await ZOHO.CREATOR.init();
+      const params = {
+        appName: "YOUR_APP_NAME", // <-- CHANGE TO YOUR APP NAME!
+        reportName: "All_Profiles",
+        page: 1,
+        pageSize: 1
+        // Optionally add a filter_criteria param if not just the first row
+      };
+      const response = await ZOHO.CREATOR.API.getAllRecords(params);
+
+      if (response.data && response.data.length > 0) {
+        const record = response.data[0];
+        // Image field: if it's an array, get the first link
+        let logoUrl = "";
+        if (Array.isArray(record.Upload_the_Company_Logo) && record.Upload_the_Company_Logo.length > 0) {
+          logoUrl = record.Upload_the_Company_Logo[0].link || "";
+        }
+        document.getElementById("companyLogo").src = logoUrl || "https://via.placeholder.com/120x80?text=No+Logo";
+
+        // Render all info
+        const fields = {
+          "Organisational Type": record.Organisational_Unit_Type,
+          "Legal Name": record.legal_name,
+          "Industry": record.industry,
+          "Operating Name": record.Enter_the_operating_name_of_the_company,
+          "Website": record.Organisation_Website,
+          "GSTIN": record.GSTIN,
+          "Added User": record.Added_User,
+          "Email ID": record.Email_ID,
+          "Registered as MSME": record.Is_your_organization_registered_as_an_MSME,
+          "Udyam Registration No": record.Udyam_Reg_No,
+          "Total Electricity Consumption (kWh)": record.Total_Electricity_Consumption_kWh,
+          "Total Emissions (tonnes CO2e)": record.Total_Emissions_tonnes_CO2e,
+          "Current Share of Renewable Energy": record.Current_share_of_renewable_energy,
+          "Year Type": record.Year_Type,
+          "Year": record.Year_field
+        };
+
+        const fieldsDiv = document.getElementById("profileFields");
+        fieldsDiv.innerHTML = ""; // Clear
+        Object.entries(fields).forEach(([label, value]) => {
+          fieldsDiv.innerHTML += `<div class="profile-row">
+            <span class="profile-label">${label}:</span>
+            <span class="profile-value">${value ? value : "<i>N/A</i>"}</span>
+          </div>`;
+        });
+      }
+    }
+    document.addEventListener("DOMContentLoaded", loadProfile);
+  </script>
+</body>
+</html>

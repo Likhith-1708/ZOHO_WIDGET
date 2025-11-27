@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Org Info Data Table - All Records</title>
+    <script src="https://js.zohostatic.com/creator/widgets/version/1.0/widgetsdk-min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #end-date { font-size: 1.2em; color: #0070c0; margin-top: 16px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #f4f4f4; }
+    </style>
+</head>
+<body>
+    <h2>Section 1 - Data Table (All Records)</h2>
+    <div id="end-date">Loading end date...</div>
+    <div id="records-table">Loading records...</div>
+    <script>
+        ZOHO.CREATOR.init().then(function() {
+            ZOHO.CREATOR.API.getAllRecords({
+                reportName: "Org_Info_Data_Table",
+                page: 1,
+                pageSize: 200 // Max per call
+            }).then(function(response) {
+                // Display the Deadline (end date) from the first record
+                if (response.data && response.data.length > 0) {
+                    var firstRecord = response.data[0];
+                    var deadline = firstRecord.Deadline; // Use your field link name for end date
+                    if (deadline) {
+                        // Format the date as DD Month YYYY
+                        var d = new Date(deadline);
+                        var formatted = d.getDate() + " " +
+                            d.toLocaleString('default', { month: 'long' }) + " " +
+                            d.getFullYear();
+                        document.getElementById("end-date").innerHTML =
+                            "<strong>End Date (Deadline):</strong> " + formatted;
+                    } else {
+                        document.getElementById("end-date").innerText = "No deadline found in first record.";
+                    }
+                } else {
+                    document.getElementById("end-date").innerText = "No records found.";
+                }
+
+                // Existing table rendering code
+                if (response.data && response.data.length > 0) {
+                    var fields = Object.keys(response.data[0]);
+                    var table = '<table><tr>';
+                    fields.forEach(function(f) { table += '<th>' + f + '</th>'; });
+                    table += '</tr>';
+                    response.data.forEach(function(record) {
+                        table += '<tr>';
+                        fields.forEach(function(f) {
+                            table += '<td>' + (record[f] !== undefined ? record[f] : '') + '</td>';
+                        });
+                        table += '</tr>';
+                    });
+                    table += '</table>';
+                    document.getElementById("records-table").innerHTML = table;
+                } else {
+                    document.getElementById("records-table").innerText = "No records found.";
+                }
+            }).catch(function(error) {
+                document.getElementById("end-date").innerText = "Error fetching deadline.";
+                document.getElementById("records-table").innerText = "Error fetching records.";
+                console.error(error);
+            });
+        });
+    </script>
+</body>
+</html>

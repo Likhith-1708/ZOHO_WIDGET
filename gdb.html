@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Medal & Certificate Dashboard</title>
+  <style>
+    body { font-family: 'Open Sans', sans-serif; background: #fafbfc; margin: 20px; }
+    .main { max-width: 1200px; margin: auto; }
+    .header { display: flex; justify-content: space-between; margin-bottom: 2rem; }
+    .header-left { line-height: 1.3; }
+    .org-name { font-weight: 700; font-size: 1.6rem; }
+    .org-subinfo { font-size: 1rem; margin-top: 4px; color: #333; }
+    .header-right {
+      background: #e5f7eb; border-radius: 8px; padding: 1rem 1.5rem;
+      font-size: 1rem; min-width: 220px; align-self: flex-start;
+    }
+    .header-right b {
+      color: #199852;
+      font-weight: 700;
+    }
+    .header-right a {
+      color: #199852; text-decoration: underline;
+      font-weight: 600;
+      font-style: italic;
+    }
+
+    .cards { display: flex; gap: 1.8rem; flex-wrap: wrap; }
+    .card {
+      flex: 1 1 250px;
+      background: #fff; border-radius: 12px;
+      box-shadow: 0 1px 6px #0001;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 105px;
+      cursor: pointer;
+      border: 2px solid #e8e8e8;
+      transition: box-shadow 0.2s;
+      padding: 0.6rem 1rem;
+      user-select: none;
+    }
+    .card:hover {
+      box-shadow: 0 2px 12px #0002;
+    }
+    .card.red { border: 2px solid #ffeaea; color: #c00; }
+    .card.green { color: #199852; }
+
+    .card .icon { font-size: 2.3rem; margin-bottom: 0.3rem; }
+    .card-label { font-weight: 600; text-align: center; }
+
+    .big-card {
+      background: #fdfffc;
+      border: 1.5px solid #c4e5c9;
+      border-radius: 16px;
+      padding: 2.5rem;
+      margin-top: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+    .big-card:hover {
+      background: #e8f4e7;
+    }
+
+    /* Modal styles */
+    #modal {
+      display: none;
+      position: fixed;
+      top:0; left:0;
+      width:100vw;
+      height:100vh;
+      background: rgba(0,0,0,0.65);
+      align-items: center;
+      justify-content: center;
+      z-index: 1001;
+    }
+    #modal img {
+      max-width: 90vw;
+      max-height: 80vh;
+      border-radius: 12px;
+      border: 5px solid #fff;
+      box-shadow: 0 0 18px #0007;
+    }
+    #modal.active {
+      display: flex;
+    }
+    #modal-close {
+      position: absolute;
+      right: 5vw;
+      top: 5vh;
+      color: #fff;
+      font-size: 2rem;
+      cursor: pointer;
+      font-weight: bold;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="main">
+    <div class="header">
+      <div class="header-left">
+        <div class="org-name" id="orgName">Loading...</div>
+        <div class="org-subinfo" id="orgCityCountry">...</div>
+        <div class="org-subinfo" id="orgIndustry">...</div>
+      </div>
+      <div class="header-right">
+        <div><b>Scope:</b> Green Positive Building</div>
+        <div><b>Reporting Year:</b> <span id="currentYear">-</span></div>
+        <div><b>Address:</b> <span id="fullAddress">-</span></div>
+        <div><a href="https://greenpositive.in/registry" target="_blank">Green Positive Registry</a></div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card" id="medalBtn">
+        <div class="icon" style="color: #ffc107;">🏅</div>
+        <div class="card-label">Show the Medal</div>
+      </div>
+      <div class="card red" id="commitmentBtn">
+        <div class="icon">📄</div>
+        <div class="card-label">Commitment Letter</div>
+      </div>
+      <div class="card green" id="electricityCard">
+        <div class="icon"><span id="electricityVal">--</span> <b>MWh</b></div>
+        <div>Electricity Consumption</div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card green" id="co2Card">
+        <div class="icon"><span id="tco2Val">--</span> <b>tCO2e</b></div>
+        <div>Scope 2 Emissions – Market Based</div>
+      </div>
+      <div class="card" id="renewableEnergyCard">
+        <div class="icon">📊</div>
+        <canvas id="renewableEnergyPie" style="max-width: 150px; max-height: 150px;"></canvas>
+        <div>Renewable Energy Mix (%) – Pie Chart</div>
+      </div>
+    </div>
+
+    <div class="big-card" id="certificateBtn">Show the Certificate</div>
+
+    <div id="certificateContainer" style="margin-top: 2rem;"></div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal">
+    <span id="modal-close">&times;</span>
+    <img id="modal-img" src="" alt="Preview" />
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://js.zohostatic.com/creator/widgets/version/1.0/widgetsdk-min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    let medalUrl = 'https://deepwoods.in/wp-content/uploads/2025/09/Green-Positive-Building-Logo-1.png';
+    let certificateUrl = '';
+
+    function showModal(imgUrl) {
+      if (!imgUrl) {
+        alert('No file available');
+        return;
+      }
+      const modal = document.getElementById('modal');
+      const modalImg = document.getElementById('modal-img');
+      modalImg.src = imgUrl;
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('modal');
+      modal.classList.remove('active');
+      document.getElementById('modal-img').src = '';
+    }
+
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('medalBtn').addEventListener('click', () => showModal(medalUrl));
+    document.getElementById('commitmentBtn').addEventListener('click', () => alert('Commitment Letter clicked'));
+
+    document.getElementById('certificateBtn').addEventListener('click', () => {
+      renderCertificate();
+    });
+
+    // Show current calendar year on load
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    async function renderCertificate() {
+      const certContainer = document.getElementById('certificateContainer');
+      certContainer.innerHTML = `
+        <div id="certificate-wrapper" role="region" aria-label="Certificate Content" style="font-family: 'Times New Roman', serif;">
+          <div style="
+            background: white;
+            border: 8px solid #41c04e;
+            padding: 36px 60px 24px 60px;
+            max-width: 1000px;
+            margin: 0 auto;
+            box-shadow: 0 0 14px 1px #d1e4d7aa;
+          ">
+            <div style="text-align: center; border-bottom: 2px solid #41c04e; padding-bottom: 8px; margin-bottom: 24px;">
+            //base64img
+              <div style="font-size: 2rem; font-weight: bold; color: #41c04e; margin-top: 12px; margin-bottom: 8px;">Green Building Certification</div>
+            </div>
+            <div style="text-align: center; margin-top: 20px; margin-bottom: 8px; font-size: 1.1rem;">
+              This is to certify that
+              <div id="certCompanyName" style="font-size: 1.6rem; font-weight: bold; margin: 22px 0 8px 0;">Loading...</div>
+              has successfully met the standards for sustainable and eco-friendly building practices and is hereby awarded the
+              <div style="margin-top: 12px; font-weight: 700;">Green Positive Certification</div>
+            </div>
+            <div style="text-align: center; font-size: 1.05rem; margin: 10px 0;">
+              Certificate ID: <strong id="certId" style="font-weight: 900; font-size: 1.18rem; letter-spacing: 1px;">...</strong>
+            </div>
+            <div style="text-align: center; font-size: 1.05rem; margin: 10px 0;">
+              Issue Date: <strong id="issueDate" style="font-weight: 700;">...</strong> | Valid Until: <strong id="validUntil" style="font-weight: 700;">...</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 38px; align-items: flex-start;">
+              <div style="display: flex; flex-direction: column; align-items: center;">
+              //base64img
+                <div style="font-weight: bold; margin: 0; line-height: 1.2;">Deepwoods Green Initiatives Pvt. Ltd.</div>
+                <div style="font-size: 1rem; margin: 0; line-height: 1.2;">Certification Authority</div>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: center;">
+                <div id="actual-qr"></div>
+                <div style="font-size: 14px; font-weight: 600; color: #333; white-space: nowrap; margin-top: 6px;">Scan this QR</div>
+              </div>
+            </div>
+            <button id="downloadPngBtn" style="background:#4caf50; color:#fff; border:none; border-radius:6px; font-weight:700; padding: 12px 24px; margin: 24px auto 0; display: block; width: 220px; cursor: pointer;">Download Certificate as Image</button>
+           
+          </div>
+        </div>
+      `;
+
+      try {
+        const response = await ZOHO.CREATOR.API.getAllRecords({
+          reportName: "All_Profiles",
+          page: 1,
+          pageSize: 1,
+          sort_by: "Added_User",
+          sort_order: "desc"
+        });
+
+        if (response.data && response.data.length > 0) {
+          const data = response.data[0];
+          document.getElementById('certCompanyName').textContent = data.legal_name || "N/A";
+
+          const recordId = data.ID || "";
+          document.getElementById('certId').textContent = "GP-" + recordId.slice(-5);
+
+          const now = new Date();
+          document.getElementById('issueDate').textContent = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+          const validUntil = new Date(now);
+          validUntil.setFullYear(validUntil.getFullYear() + 1);
+          document.getElementById('validUntil').textContent = validUntil.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+          const certUrl = `https://orangered-yak-976993.hostingersite.com/users/${recordId.slice(-4)}`;
+
+          const qrDiv = document.getElementById('actual-qr');
+          qrDiv.innerHTML = "";
+          new QRCode(qrDiv, {
+            text: certUrl,
+            width: 90,
+            height: 90,
+            colorDark: "#333",
+            colorLight: "#fff",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+
+        } else {
+          document.getElementById('certCompanyName').textContent = "No data available";
+        }
+      } catch (err) {
+        console.error('Error fetching profile for certificate:', err);
+      }
+
+      // Download Image
+      document.getElementById('downloadPngBtn').onclick = () => {
+        const certElem = document.getElementById('certificate-content');
+        html2canvas(certElem, { scale: 2 }).then(canvas => {
+          const link = document.createElement('a');
+          link.download = 'Green_Positive_Certificate.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        }).catch(e => alert('Failed to generate image: ' + e));
+      };
+
+      // Download PDF
+      document.getElementById('downloadPdfBtn').onclick = async () => {
+        const certElem = document.getElementById('certificate-content');
+        const canvas = await html2canvas(certElem, { scale: 2 });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'px',
+          format: [canvas.width, canvas.height]
+        });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save('Green_Positive_Certificate.pdf');
+      };
+    }
+
+    // Fetch dashboard data and update UI
+    ZOHO.CREATOR.init().then(() => {
+      ZOHO.CREATOR.API.getAllRecords({
+        reportName: "All_Profiles",
+        page: 1,
+        pageSize: 1,
+        sort_by: "Added_User",
+        sort_order: "desc"
+      }).then(res => {
+        if (res.data && res.data.length > 0) {
+          const org = res.data[0];
+          document.getElementById('orgName').textContent = org.legal_name || 'Unknown';
+          document.getElementById('orgCityCountry').textContent = [org.Address?.district_city, org.Address?.country].filter(Boolean).join(' - ') || '-';
+          document.getElementById('orgIndustry').textContent = org.industry || '-';
+          document.getElementById('fullAddress').textContent = [
+            org.Address?.address_line_1,
+            org.Address?.address_line_2,
+            org.Address?.district_city,
+            org.Address?.state_province,
+            org.Address?.postal_Code,
+            org.Address?.country
+          ].filter(Boolean).join(', ') || '-';
+
+          // Electricity consumption converted from kWh to MWh (with one decimal place)
+          const totalKwh = Number(org.Total_Electricity_Consumption_kWh) || 0;
+          const totalMWh = (totalKwh / 1000).toFixed(1);
+          document.getElementById('electricityVal').textContent = totalMWh;
+
+          // CO2 emissions
+          document.getElementById('tco2Val').textContent = org.Scope_2_Emissions_Market_Based || 0;
+
+          // Reporting year (Financial or Calendar year)
+          const yearType = (org.Year_Type || '').toUpperCase();
+          const yearVal = org.Year_field || '';
+          if (yearType === 'FINANCIAL') {
+            document.getElementById('currentYear').textContent = `FY ${yearVal}`;
+          } else if (yearType === 'CALENDAR') {
+            document.getElementById('currentYear').textContent = `CY ${yearVal}`;
+          } else {
+            document.getElementById('currentYear').textContent = yearVal;
+          }
+
+          // Renewable energy pie chart
+          const renewableShare = Number(org.Current_share_of_renewable_energy) || 0;
+          const nonRenewableShare = 100 - renewableShare;
+
+          const ctx = document.getElementById('renewableEnergyPie').getContext('2d');
+          if (window.renewableChart) window.renewableChart.destroy();
+          window.renewableChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+              labels: ['Renewable Energy', 'Other Energy'],
+              datasets: [{
+                data: [renewableShare, nonRenewableShare],
+                backgroundColor: ['#41c04e', '#dcdcdc'],
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: { position: 'bottom' }
+              }
+            }
+          });
+
+          // Set URLs for medal and certificate if available here if you want dynamic Medal or Certificate URLs
+          // medalUrl = org.Medal_URL || medalUrl;
+          // certificateUrl = org.Certificate_URL || certificateUrl;
+
+        }
+      }).catch(console.error);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHG Emissions Inventory Report</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://js.zohostatic.com/creator/widgets/version2.0/widgetsdk-min.js"></script>
+<style>
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+body {
+    font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background: linear-gradient(135deg, #f0fdf4 0, #dbeafe 50%, #f9fafb 100%);
+    min-height: 100vh;
+}
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+.controls {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+.controls select, .controls input {
+    padding: 0.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.375rem;
+    width: 100%;
+}
+.controls button {
+    background: linear-gradient(135deg, #3b82f6 0, #1d4ed8 100%);
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+.controls button:hover {
+    opacity: 0.9;
+}
+.hidden {
+    display: none !important;
+}
+.header {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #059669 0, #3b82f6 50%, #0f766e 100%);
+    color: white;
+    text-align: center;
+    padding: 4rem 2rem;
+    border-radius: 1rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+.header:before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.2);
+}
+.header-content {
+    position: relative;
+    z-index: 1;
+}
+.header h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    letter-spacing: -0.025em;
+}
+.header .subtitle {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: #bbf7d0;
+}
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+.metric-card {
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(4px);
+    border-radius: 0.75rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+.metric-card.total {
+    background: linear-gradient(135deg, #3b82f6 0, #1d4ed8 100%);
+    color: white;
+}
+.metric-card.scope1 {
+    background: linear-gradient(135deg, #ef4444 0, #dc2626 100%);
+    color: white;
+}
+.metric-card.scope2 {
+    background: linear-gradient(135deg, #3b82f6 0, #1d4ed8 100%);
+    color: white;
+}
+.metric-card-content {
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.metric-info h3 {
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    opacity: 0.9;
+}
+.metric-info .value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+.metric-info .unit {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+.card {
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(4px);
+    border-radius: 0.75rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+.card-header {
+    background: linear-gradient(135deg, #3b82f6 0, #0f766e 100%);
+    color: white;
+    padding: 2rem;
+}
+.card-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+.card-content {
+    padding: 2rem;
+}
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+.chart-card {
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(4px);
+    border-radius: 0.75rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+.chart-header {
+    color: white;
+    padding: 1.5rem;
+}
+.chart-header.purple {
+    background: linear-gradient(135deg, #9333ea 0, #ec4899 100%);
+}
+.chart-content {
+    padding: 1.5rem;
+    height: 320px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th {
+    background: #f8fafc;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 700;
+    color: #1f2937;
+}
+th.center {
+    text-align: center;
+}
+td {
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+td.center {
+    text-align: center;
+}
+.total-row {
+    background: linear-gradient(135deg, #dbeafe 0, #bae6fd 100%);
+    font-weight: 700;
+}
+.loading {
+    display: none;
+    padding: 2rem;
+    text-align: center;
+    color: #6b7280;
+}
+.loading-spinner {
+    border: 4px solid rgba(0,0,0,0.1);
+    border-left-color: #3b82f6;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+@media (max-width: 768px) {
+    .container { padding: 1rem; }
+    .header h1 { font-size: 2.5rem; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <!-- Controls -->
+    <div class="controls">
+        <div>
+            <label>Report Type
+                <select id="reportType" onchange="handleReportTypeChange()">
+                    <option value="yearly">Yearly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+            </label>
+        </div>
+        <div id="yearInput">
+            <label>Year
+                <select id="yearSelect"></select>
+            </label>
+        </div>
+        <div id="monthInput" class="hidden">
+            <label>Month
+                <select id="monthSelect">
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+            </label>
+        </div>
+        <div id="customInput" class="hidden">
+            <label>From
+                <input type="month" id="startMonth">
+            </label>
+            <label>To
+                <input type="month" id="endMonth">
+            </label>
+        </div>
+        <div>
+            <button onclick="generateReport()">Generate Report</button>
+        </div>
+    </div>
+
+    <div id="loading">
+        <div class="loading-spinner"></div>
+        <p>Loading emissions data...</p>
+    </div>
+
+    <div id="reportContent" style="display:none">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <h1>GHG Emissions Inventory Report</h1>
+                <p class="subtitle" id="reportPeriod">Loading...</p>
+                <p>Scope 1 &amp; Scope 2 Emissions Analysis</p>
+            </div>
+        </div>
+
+        <!-- Key Metrics Cards -->
+        <div class="metrics-grid">
+            <div class="metric-card total">
+                <div class="metric-card-content">
+                    <div class="metric-info">
+                        <h3>Total Emissions</h3>
+                        <div class="value" id="totalEmissions">0</div>
+                        <div class="unit">tCO₂e</div>
+                    </div>
+                </div>
+            </div>
+            <div class="metric-card scope1">
+                <div class="metric-card-content">
+                    <div class="metric-info">
+                        <h3>Scope 1</h3>
+                        <div class="value" id="scope1Total">0</div>
+                        <div class="unit">tCO₂e</div>
+                    </div>
+                </div>
+            </div>
+            <div class="metric-card scope2">
+                <div class="metric-card-content">
+                    <div class="metric-info">
+                        <h3>Scope 2</h3>
+                        <div class="value" id="scope2Total">0</div>
+                        <div class="unit">tCO₂e</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header purple">
+                    <h3>Emissions Breakdown</h3>
+                </div>
+                <div class="chart-content">
+                    <canvas id="emissionsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Breakdown Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Detailed Emissions Breakdown</h2>
+            </div>
+            <div class="card-content">
+                <table id="detailTable">
+                    <thead>
+                        <tr>
+                            <th>Facility</th>
+                            <th>Month/Year</th>
+                            <th>Scope 1 (tCO₂e)</th>
+                            <th>Scope 2 (tCO₂e)</th>
+                            <th>Total (tCO₂e)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+// Configuration
+const zohoConfig = {
+    appname: "kreenz-fp",
+    scope1report: "Scope1Report",
+    scope2report: "InventoryBoundaryScope2Report"
+};
+let chartInstance = null;
+
+document.addEventListener("DOMContentLoaded", function() {
+    initializeYearOptions();
+    handleReportTypeChange();
+    generateReport();
+});
+
+function initializeYearOptions() {
+    const currentYear = new Date().getFullYear();
+    const yearSelect = document.getElementById("yearSelect");
+    yearSelect.innerHTML = "";
+    for (let year = 2019; year <= currentYear + 2; year++) {
+        const option = document.createElement("option");
+        option.value = year;
+        option.textContent = year;
+        if (year === currentYear) option.selected = true;
+        yearSelect.appendChild(option);
+    }
+}
+
+function handleReportTypeChange() {
+    const reportType = document.getElementById("reportType").value;
+    document.getElementById("monthInput").classList.add("hidden");
+    document.getElementById("customInput").classList.add("hidden");
+    if (reportType === "monthly") {
+        document.getElementById("monthInput").classList.remove("hidden");
+    } else if (reportType === "custom") {
+        document.getElementById("customInput").classList.remove("hidden");
+    }
+}
+
+function showLoading(show) {
+    document.getElementById("loading").style.display = show ? "block" : "none";
+    document.getElementById("reportContent").style.display = show ? "none" : "block";
+}
+
+function buildFilterCriteria() {
+    const reportType = document.getElementById("reportType").value;
+    const selectedYear = parseInt(document.getElementById("yearSelect").value);
+    let criteria = {};
+    if (reportType === "yearly") {
+        criteria["Yearfield"] = selectedYear;
+    } else if (reportType === "monthly") {
+        const selectedMonth = parseInt(document.getElementById("monthSelect").value);
+        criteria["Yearfield"] = selectedYear;
+        criteria["Monthnum"] = selectedMonth;
+    } else if (reportType === "custom") {
+        const start = document.getElementById("startMonth").value;
+        const end = document.getElementById("endMonth").value;
+        if (start && end) {
+            const [startYear, startMonth] = start.split("-").map(Number);
+            const [endYear, endMonth] = end.split("-").map(Number);
+            if (startYear === endYear) {
+                criteria["Yearfield"] = startYear;
+                criteria["Monthnum"] = { "$gte": startMonth, "$lte": endMonth };
+            } else {
+                // For simplicity, only support same-year range in this UI
+                criteria["Yearfield"] = startYear;
+                criteria["Monthnum"] = startMonth;
+            }
+        } else {
+            criteria["Yearfield"] = selectedYear;
+        }
+    }
+    return criteria;
+}
+
+async function generateReport() {
+    try {
+        showLoading(true);
+        const criteria = buildFilterCriteria();
+        updateReportPeriod();
+        // Fetch both Scope 1 and Scope 2 data
+        const [scope1Data, scope2Data] = await Promise.all([
+            fetchScope1Data(criteria),
+            fetchScope2Data(criteria)
+        ]);
+        // Process and display data
+        processAndDisplayData(scope1Data, scope2Data);
+    } catch (error) {
+        console.error("Report generation failed:", error);
+        alert("Error generating report: " + error.message);
+    } finally {
+        showLoading(false);
+    }
+}
+
+function updateReportPeriod() {
+    const reportType = document.getElementById("reportType").value;
+    const year = document.getElementById("yearSelect").value;
+    let period = "Year " + year;
+    if (reportType === "monthly") {
+        const month = document.getElementById("monthSelect").selectedOptions[0].text;
+        period = month + " " + year;
+    } else if (reportType === "custom") {
+        const start = document.getElementById("startMonth").value;
+        const end = document.getElementById("endMonth").value;
+        if (start && end) {
+            period = start + " to " + end;
+        }
+    }
+    document.getElementById("reportPeriod").textContent = period;
+}
+
+async function fetchScope1Data(criteria) {
+    return fetchZohoData(zohoConfig.scope1report, criteria);
+}
+
+async function fetchScope2Data(criteria) {
+    // For Scope 2, adjust criteria for different field names if needed
+    const scope2Criteria = { ...criteria };
+    return fetchZohoData(zohoConfig.scope2report, scope2Criteria);
+}
+
+async function fetchZohoData(reportName, criteria) {
+    return new Promise((resolve, reject) => {
+        if (!window.ZOHO || !window.ZOHO.CREATOR) {
+            reject(new Error("Zoho Creator SDK not loaded"));
+            return;
+        }
+        ZOHO.CREATOR.DATA.getRecords({
+            appname: zohoConfig.appname,
+            reportname: reportName,
+            criteria: criteria,
+            page: 1,
+            pageSize: 500
+        }).then(function(response) {
+            resolve(response.data);
+        }).catch(function(error) {
+            console.error("Error fetching", reportName, error);
+            resolve([]); // Return empty array on error
+        });
+    });
+}
+
+function processAndDisplayData(scope1Data, scope2Data) {
+    // Calculate totals
+    const scope1Total = scope1Data.reduce((sum, record) => sum + (parseFloat(record.Emissions_kgCO2e1) || 0), 0);
+    const scope2Total = scope2Data.reduce((sum, record) => sum + (parseFloat(record.Emissions_kgCO2e) || 0), 0);
+    const totalEmissions = scope1Total + scope2Total;
+
+    // Update metric cards
+    document.getElementById("scope1Total").textContent = scope1Total.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    document.getElementById("scope2Total").textContent = scope2Total.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    document.getElementById("totalEmissions").textContent = totalEmissions.toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+    // Create chart
+    createEmissionsChart(scope1Total, scope2Total);
+
+    // Create detailed table
+    createDetailedTable(scope1Data, scope2Data);
+}
+
+function createEmissionsChart(scope1Total, scope2Total) {
+    const ctx = document.getElementById("emissionsChart").getContext("2d");
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(ctx, {
+        type: "pie",
+        data: {
+            labels: ["Scope 1", "Scope 2"],
+            datasets: [{
+                data: [scope1Total, scope2Total],
+                backgroundColor: ["#ef4444", "#3b82f6"],
+                borderWidth: 3,
+                borderColor: "#ffffff"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: { padding: 20, usePointStyle: true }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label;
+                            const value = context.parsed;
+                            const total = scope1Total + scope2Total;
+                            const percentage = total === 0 ? 0 : (value / total * 100).toFixed(1);
+                            return `${label}: ${value.toFixed(2)} tCO₂e (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createDetailedTable(scope1Data, scope2Data) {
+    const tbody = document.querySelector("#detailTable tbody");
+    tbody.innerHTML = "";
+
+    // Combine data by facility and month
+    const combinedData = {};
+    // Process Scope 1 data
+    scope1Data.forEach(record => {
+        const key = (record.FacilityID || "Unknown") + (record.MonthYear || "Unknown");
+        if (!combinedData[key]) {
+            combinedData[key] = {
+                facility: record.FacilityID || "Unknown",
+                monthYear: record.MonthYear || "Unknown",
+                scope1: 0,
+                scope2: 0
+            };
+        }
+        combinedData[key].scope1 += parseFloat(record.Emissions_kgCO2e1) || 0;
+    });
+    // Process Scope 2 data
+    scope2Data.forEach(record => {
+        const key = (record.FacilitySubInfo || "Unknown") + (record.Monthfield || "Unknown");
+        if (!combinedData[key]) {
+            combinedData[key] = {
+                facility: record.FacilitySubInfo || "Unknown",
+                monthYear: record.Monthfield || "Unknown",
+                scope1: 0,
+                scope2: 0
+            };
+        }
+        combinedData[key].scope2 += parseFloat(record.Emissions_kgCO2e) || 0;
+    });
+
+    // Create table rows
+    Object.values(combinedData).forEach(data => {
+        const row = tbody.insertRow();
+        const total = data.scope1 + data.scope2;
+        row.innerHTML = `
+            <td>${data.facility}</td>
+            <td>${data.monthYear}</td>
+            <td class="center">${data.scope1.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+            <td class="center">${data.scope2.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+            <td class="center"><strong>${total.toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></td>
+        `;
+    });
+
+    // Add total row
+    const totalRow = tbody.insertRow();
+    totalRow.className = "total-row";
+    const grandScope1 = Object.values(combinedData).reduce((sum, data) => sum + data.scope1, 0);
+    const grandScope2 = Object.values(combinedData).reduce((sum, data) => sum + data.scope2, 0);
+    const grandTotal = grandScope1 + grandScope2;
+    totalRow.innerHTML = `
+        <td><strong>TOTAL</strong></td>
+        <td><strong>All Periods</strong></td>
+        <td class="center"><strong>${grandScope1.toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></td>
+        <td class="center"><strong>${grandScope2.toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></td>
+        <td class="center"><strong>${grandTotal.toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></td>
+    `;
+}
+</script>
+</body>
+</html>

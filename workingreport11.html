@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Green Positive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --primary-green: #10b981;
+      --light-green: #d1fae5;
+      --border-green: #a7f3d0;
+      --bg-color: #f3f4f6;
+      --card-bg: #fff;
+      --text-color-dark: #1f2937;
+      --text-color-light: #6b7280;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-color);
+      color: var(--text-color-dark);
+      margin: 0;
+      padding: 2rem 1.5rem;
+      line-height: 1.6;
+    }
+    .main {
+      max-width: 1200px;
+      margin: auto;
+      display: grid;
+      gap: 2rem;
+    }
+    .header-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .header-info-left {
+      max-width: 70%;
+    }
+    .org-name {
+      font-weight: 700;
+      font-size: 1.8rem;
+      margin-bottom: 0.25rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .org-subinfo {
+      color: var(--text-color-light);
+      font-weight: 600;
+      margin-bottom: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .org-address {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-color-light);
+    }
+    .header-badge-right {
+      max-width: 160px; /* Fix overflow */
+      width: 100%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .badge-icon {
+      width: 100%;
+      max-width: 140px;
+      max-height: 140px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 0.75rem auto;
+      border-radius: 8px;
+    }
+    .cards-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .card.green {
+      border-left: 5px solid var(--primary-green);
+    }
+    .value-display {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: var(--primary-green);
+      display: flex;
+      align-items: baseline;
+      gap: 0.25rem;
+    }
+    .value-unit {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--text-color-light);
+    }
+    .card-label {
+      font-weight: 600;
+      color: var(--text-color-light);
+      font-size: 0.9rem;
+    }
+    .pie-legend {
+      list-style: none;
+      padding: 0;
+      margin-top: 0.75rem;
+      display: flex;
+      justify-content: center;
+      gap: 1.3rem;
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+    .hydro-color { color: #34b5c1; }
+    .other-color { color: #fdc228; }
+    .solar-color { color: #ffd600; }
+    .wind-color { color: #1a9b70; }
+  </style>
+  <script src="https://js.zohostatic.com/creator/widgets/version/1.0/widgetsdk-min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="main">
+    <div class="header-card">
+      <div class="header-info-left">
+        <div class="org-name" id="orgName">Loading...</div>
+        <div class="org-subinfo" id="orgCityCountryIndustry">Loading...</div>
+        <div class="org-address">
+          <div id="buildingAddressTitle">Building Address:</div>
+          <div id="buildingAddress">Loading...</div>
+        </div>
+      </div>
+      <div class="header-badge-right">
+        <img
+          src="https://deepwoods.in/wp-content/uploads/2025/09/Green-Positive-Building-Logo-1-1.png"
+          alt="Green Positive Badge"
+          class="badge-icon"
+        />
+        <div><b>100% Green Neutral Building</b></div>
+        <small>(Scope 2 Neutrality Achieved)</small>
+      </div>
+    </div>
+
+
+    <div class="cards-container">
+      <div class="card green" id="electricityCard">
+        <div class="value-display">
+          <span id="electricityVal">--</span>
+          <span class="value-unit">MWh</span>
+        </div>
+        <div class="card-label">Total Electricity Consumption</div>
+      </div>
+      <div class="card green" id="co2Card">
+        <div class="value-display">
+          <span id="tco2Val">--</span>
+          <span class="value-unit">tCO2e</span>
+        </div>
+        <div class="card-label">Scope 2 Emissions – Market Based</div>
+      </div>
+      <div class="card" id="renewableEnergyCard">
+        <canvas id="renewableEnergyPie" width="160" height="160"></canvas>
+        <div class="card-label">Renewable Energy Mix (%)</div>
+        <ul class="pie-legend">
+          <li class="hydro-color">Hydro Energy</li>
+          <li class="other-color">Other Renewable</li>
+          <li class="solar-color">Solar Energy</li>
+          <li class="wind-color">Wind Energy</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    async function fetchDashboardData() {
+      try {
+        await ZOHO.CREATOR.init();
+        const params = {
+          appName: "green-positive-net-zero-building", // <--- CHANGE TO YOUR Zoho Creator app name!
+          reportName: "Data_for_report_Report",
+          page: 1, // First/latest record
+          pageSize: 1
+        };
+        const response = await ZOHO.CREATOR.API.getAllRecords(params);
+
+
+        if (response.data && response.data.length > 0) {
+          const org = response.data[0];
+          document.getElementById("orgName").textContent = org.Organisation_Name || "NA";
+          document.getElementById("orgCityCountryIndustry").textContent = org.Industry || "NA";
+          document.getElementById("buildingAddress").textContent = org.Address || "NA";
+          const totalKwh = Number(org.Total_Electricity_Consumption_kWh);
+          document.getElementById("electricityVal").textContent = !isNaN(totalKwh)
+            ? (totalKwh / 1000).toFixed(1)
+            : "--";
+          document.getElementById("tco2Val").textContent = org.Total_CO2_Emissions || "--";
+          
+          // Pie Chart Data: Example fields -- map these to your report's fields
+          const hydro = Number(org.Hydro_Energy) || 0;
+          const other = Number(org.Other_Renewable) || 0;
+          const solar = Number(org.Solar_Energy) || 0;
+          const wind = Number(org.Wind_Energy) || 0;
+
+
+          const ctx = document.getElementById('renewableEnergyPie').getContext('2d');
+          new Chart(ctx, {
+            type: 'pie',
+            data: {
+              labels: ['Hydro', 'Other', 'Solar', 'Wind'],
+              datasets: [{
+                data: [hydro, other, solar, wind],
+                backgroundColor: [
+                  '#34b5c1', // Hydro
+                  '#fdc228', // Other
+                  '#ffd600', // Solar
+                  '#1a9b70'  // Wind
+                ],
+                borderWidth: 2,
+                borderColor: "#fff"
+              }]
+            },
+            options: {
+              plugins: {
+                legend: { display: false }
+              }
+            }
+          });
+
+
+        } else {
+          document.getElementById("orgName").textContent = "No data";
+          document.getElementById("orgCityCountryIndustry").textContent = "No data";
+          document.getElementById("buildingAddress").textContent = "No data";
+          document.getElementById("electricityVal").textContent = "--";
+          document.getElementById("tco2Val").textContent = "--";
+        }
+      } catch (err) {
+        document.getElementById("orgName").textContent = "Error";
+        document.getElementById("orgCityCountryIndustry").textContent = "Error!";
+        document.getElementById("buildingAddress").textContent = "Error fetching";
+        document.getElementById("electricityVal").textContent = "--";
+        document.getElementById("tco2Val").textContent = "--";
+      }
+    }
+
+
+    document.addEventListener("DOMContentLoaded", fetchDashboardData);
+  </script>
+</body>
+</html>
